@@ -173,6 +173,7 @@ The project is already set up for Cloudflare: see `wrangler.jsonc` and `open-nex
    ```
 
 3. **Or from GitHub (deploys every time you push):** go to **Workers & Pages → Create → Import a repository** and pick this repo. Use these settings:
+   - Project name: `vary` (must match `"name"` in `wrangler.jsonc`)
    - Build command: `npx opennextjs-cloudflare build`
    - Deploy command: `npx opennextjs-cloudflare deploy`
 4. In the Worker's **Settings → Variables and Secrets**, add every line from `.env.local`. Add the secret ones as **Secret**. Add the `NEXT_PUBLIC_…` ones as **build** variables too, because they're baked in when the site is built.
