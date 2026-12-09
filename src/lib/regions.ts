@@ -111,3 +111,31 @@ export const US_STATES: [string, string][] = [
   ["TN", "Tennessee"], ["TX", "Texas"], ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"],
   ["WA", "Washington"], ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"],
 ];
+
+/**
+ * Delivery time in business days by area. TODO(owner): confirm with your courier.
+ * Egypt: Cairo/Giza fastest, Delta/Canal/Alexandria next, Upper Egypt + remote areas slowest.
+ */
+const EG_FAST = ["Cairo", "Giza", "Qalyubia"];
+const EG_REMOTE = ["North Sinai", "South Sinai", "Red Sea", "New Valley", "Matrouh", "Aswan", "Luxor", "Qena", "Sohag"];
+export function deliveryDays(region: RegionCode, area?: string): [number, number] {
+  if (region === "US") return [7, 12];
+  if (area && EG_FAST.includes(area)) return [1, 3];
+  if (area && EG_REMOTE.includes(area)) return [4, 6];
+  return [2, 4];
+}
+
+/** Orders placed before this hour (local time) leave the warehouse the same day. */
+export const SAME_DAY_CUTOFF_HOUR = 14;
+
+/** Add business days. Egypt: couriers don't deliver on Fridays. US: no weekends. */
+export function addBusinessDays(from: Date, days: number, region: RegionCode): Date {
+  const d = new Date(from);
+  const off = (x: Date) => (region === "EG" ? x.getDay() === 5 : x.getDay() === 0 || x.getDay() === 6);
+  let left = days;
+  while (left > 0) {
+    d.setDate(d.getDate() + 1);
+    if (!off(d)) left--;
+  }
+  return d;
+}

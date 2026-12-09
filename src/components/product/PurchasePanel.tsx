@@ -1,13 +1,15 @@
 import { useTranslations } from "@/i18n";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WaitlistForm } from "@/components/forms/WaitlistForm";
 import { usePrefs } from "@/components/layout/Preferences";
 import { Link } from "@/i18n/navigation";
-import { formatDate, formatPrice } from "@/lib/format";
+import { Price } from "@/components/ui/Price";
+import { formatDate, t as tr } from "@/lib/format";
 import { LOW_STOCK_THRESHOLD } from "@/lib/stock";
 import type { Product, Size } from "@/lib/types";
 import { useCart } from "@/stores/cart";
 import { Countdown } from "./Countdown";
+import { FitFinder } from "./FitFinder";
 import { Modal } from "./Modal";
 import { SizeGuideTable } from "./SizeGuideTable";
 import { WishlistButton } from "./WishlistButton";
@@ -23,13 +25,30 @@ export interface PurchaseState {
 export function PurchasePanel({ product: p, sizes, state }: { product: Product; sizes: Size[]; state: PurchaseState }) {
   const t = useTranslations("product");
   const ts = useTranslations("sizeGuide");
-  const { currency, locale, isMember, userId } = usePrefs();
+  const { locale, isMember, userId } = usePrefs();
   const add = useCart((s) => s.add);
   const oneSize = p.fit === "one-size";
   const [size, setSize] = useState<Size | null>(oneSize ? "OS" : null);
   const [guide, setGuide] = useState(false);
   const [error, setError] = useState(false);
   const [added, setAdded] = useState(false);
+  const cta = useRef<HTMLDivElement>(null);
+  const sizePicker = useRef<HTMLFieldSetElement>(null);
+  const [ctaVisible, setCtaVisible] = useState(true);
+  const [footerVisible, setFooterVisible] = useState(false);
+
+  // Phones: when the main "Add to bag" button is off screen, a slim bar keeps it one tap away.
+  useEffect(() => {
+    const el = cta.current;
+    const footer = document.querySelector("footer");
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) (e.target === el ? setCtaVisible : setFooterVisible)(e.isIntersecting);
+    });
+    io.observe(el);
+    if (footer) io.observe(footer);
+    return () => io.disconnect();
+  }, []);
 
   const total = sizes.reduce((n, s) => n + (p.stock[s] ?? 0), 0);
   const soldOut = total <= 0;
@@ -37,7 +56,12 @@ export function PurchasePanel({ product: p, sizes, state }: { product: Product; 
   const notReleased = !state.canBuy && (state.phase === "upcoming" || state.phase === "early-access");
 
   function addToCart() {
-    if (!size) return setError(true);
+    if (!size) {
+      setError(true);
+      sizePicker.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      sizePicker.current?.querySelector<HTMLButtonElement>("[role=radio]")?.focus({ preventScroll: true });
+      return;
+    }
     add({ productId: p.id, slug: p.slug, size, name: p.name, image: p.images.front, prices: p.prices, maxQuantity: qty });
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
@@ -46,7 +70,7 @@ export function PurchasePanel({ product: p, sizes, state }: { product: Product; 
   return (
     <div className="space-y-8">
       <div className="flex items-baseline justify-between gap-4">
-        <p className={`text-xl tabular-nums ${soldOut ? "text-mute line-through" : ""}`}>{formatPrice(p.prices[currency], currency, locale)}</p>
+        <Price prices={p.prices} className={`text-xl tabular-nums ${soldOut ? "text-mute line-through" : ""}`} />
         {p.editionSize ? (
           <p className="text-xs tracking-[0.15em] text-silver uppercase">
             {soldOut ? t("edition", { total: p.editionSize }) : t("editionLeft", { left: total, total: p.editionSize })}
@@ -80,12 +104,22 @@ export function PurchasePanel({ product: p, sizes, state }: { product: Product; 
       {!notReleased && !soldOut && (
         <>
           {!oneSize && (
-            <fieldset>
+            <fieldset ref={sizePicker} className="scroll-mt-24">
               <div className="mb-4 flex items-center justify-between">
                 <legend className="label">{t("size")}</legend>
                 <button type="button" onClick={() => setGuide(true)} className="text-xs text-bone/80 underline underline-offset-4 hover:text-bone">
                   {t("sizeGuide")}
                 </button>
+              </div>
+              <div className="mb-4">
+                <FitFinder
+                  product={p}
+                  sizes={sizes}
+                  onPick={(s) => {
+                    setSize(s);
+                    setError(false);
+                  }}
+                />
               </div>
               <div className="grid grid-cols-6 gap-2" role="radiogroup" aria-label={t("selectSize")}>
                 {sizes.map((s) => {
@@ -131,7 +165,7 @@ export function PurchasePanel({ product: p, sizes, state }: { product: Product; 
           {size && qty === 0 ? (
             <WaitlistForm kind="restock" productId={p.id} size={size} cta={t("restock")} done={t("restockDone")} />
           ) : (
-            <div className="flex gap-3">
+            <div className="flex gap-3" ref={cta}>
               <button
                 type="button"
                 onClick={addToCart}
@@ -143,6 +177,23 @@ export function PurchasePanel({ product: p, sizes, state }: { product: Product; 
             </div>
           )}
         </>
+      )}
+      {!notReleased && !soldOut && !(size && qty === 0) && (
+        <div
+          className={`fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-graphite bg-ink/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md transition-transform duration-300 lg:hidden ${
+            !ctaVisible && !footerVisible ? "translate-y-0" : "pointer-events-none translate-y-full"
+          }`}
+          aria-hidden={ctaVisible || footerVisible}
+          inert={ctaVisible || footerVisible}
+        >
+          <div className="min-w-0 flex-1 text-sm">
+            <p className="truncate">{oneSize ? tr(p.name, locale) : t("stickySize", { size: size ?? "—" })}</p>
+            <Price prices={p.prices} className="text-xs text-mute tabular-nums" />
+          </div>
+          <button type="button" onClick={addToCart} className="bg-bone px-6 py-3 text-xs font-medium tracking-[0.3em] text-ink uppercase">
+            {added ? t("added") : size ? t("addToCart") : t("chooseSize")}
+          </button>
+        </div>
       )}
       {(notReleased || soldOut) && <WishlistButton productId={p.id} withLabel className="text-mute" />}
 

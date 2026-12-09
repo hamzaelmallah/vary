@@ -1,7 +1,7 @@
 import { AnimatePresence, m } from "framer-motion";
 import { useTranslations } from "@/i18n";
 import { useEffect, useState } from "react";
-import { BagIcon, CloseIcon, HeartIcon, MenuIcon, UserIcon } from "@/components/brand/Icons";
+import { BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/brand/Icons";
 import { VMark, Wordmark } from "@/components/brand/Logo";
 import { lockScroll } from "@/components/motion/MotionRoot";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -10,6 +10,7 @@ import { useWishlist } from "@/stores/wishlist";
 import { useMounted } from "@/lib/store-data";
 import { usePrefs } from "./Preferences";
 import { PreferenceSwitcher } from "./PreferenceSwitcher";
+import { SearchOverlay } from "./SearchOverlay";
 
 const NAV = [
   { href: "/shop", key: "shop" },
@@ -27,6 +28,7 @@ export function Header() {
   const wishCount = useWishlist((s) => s.ids.length);
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [search, setSearch] = useState(false);
   const mounted = useMounted();
   const count = mounted ? cartCount(items) : 0;
 
@@ -41,10 +43,24 @@ export function Header() {
     lockScroll(menu);
   }, [menu]);
 
+  // "/" or Ctrl/⌘+K opens search from anywhere (except while typing in a field).
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable]");
+      if ((e.key === "/" && !typing) || (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey))) {
+        e.preventDefault();
+        setSearch(true);
+      }
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
+
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setMenu(false);
+    setSearch(false);
   }
 
   const solid = scrolled || pathname !== "/";
@@ -89,6 +105,9 @@ export function Header() {
             <div className="hidden xl:block">
               <PreferenceSwitcher compact idPrefix="hdr" />
             </div>
+            <button type="button" onClick={() => setSearch(true)} className="p-2 text-bone/85 hover:text-bone" aria-label={t("search.open")} aria-haspopup="dialog">
+              <SearchIcon className="h-5 w-5" />
+            </button>
             <Link href={userId ? "/account" : "/login"} className="p-2 text-bone/85 hover:text-bone" aria-label={t("common.account")}>
               <UserIcon className="h-5 w-5" />
             </Link>
@@ -113,6 +132,8 @@ export function Header() {
           </div>
         </div>
       </header>
+
+      <SearchOverlay open={search} onClose={() => setSearch(false)} />
 
       <AnimatePresence>
         {menu && (

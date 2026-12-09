@@ -8,6 +8,7 @@
 create extension if not exists pgcrypto;
 
 -- ---------- clean slate (re-runnable) ----------
+drop table if exists public.reviews cascade;
 drop table if exists public.order_items cascade;
 drop table if exists public.orders cascade;
 drop table if exists public.wishlists cascade;
@@ -33,6 +34,9 @@ create table if not exists public.profiles (
   is_admin boolean not null default false,       -- set by hand, see README
   created_at timestamptz not null default now()
 );
+
+-- Added later: saved Fit Finder answers (height, weight, build, preference).
+alter table public.profiles add column if not exists fit_profile jsonb check (fit_profile is null or pg_column_size(fit_profile) < 500);
 
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
@@ -194,6 +198,24 @@ create table public.order_items (
 create index on public.orders (user_id);
 create index on public.orders (status);
 create index on public.order_items (order_id);
+
+-- ---------- reviews (with fit feedback; shown after an admin approves them) ----------
+create table public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references public.products (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  author_name text not null check (length(author_name) between 1 and 60),
+  rating smallint not null check (rating between 1 and 5),
+  fit text not null check (fit in ('small','true','large')),
+  size text check (size is null or size in ('XS','S','M','L','XL','XXL','OS')),
+  title text check (length(title) <= 80),
+  body text not null check (length(body) between 10 and 1500),
+  verified boolean not null default false,  -- bought this product (paid order)
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  created_at timestamptz not null default now(),
+  unique (product_id, user_id)
+);
+create index on public.reviews (product_id, status);
 
 -- ---------- marketing (filled only through the submit functions below) ----------
 create table public.newsletter_signups (
@@ -417,6 +439,32 @@ begin
 end;
 $$;
 
+-- Signed-in shoppers write (or rewrite) their review of a product. It waits for approval.
+create or replace function public.submit_review(p_product_id uuid, p_rating int, p_fit text, p_size text, p_title text, p_body text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  v_uid uuid := auth.uid();
+  v_name text;
+  v_verified boolean;
+begin
+  if v_uid is null then raise exception 'sign_in_required'; end if;
+  perform public.check_rate('review', 5, 3600);
+  select coalesce(nullif(split_part(trim(full_name), ' ', 1), '') ||
+           coalesce(' ' || left(nullif(split_part(trim(full_name), ' ', 2), ''), 1) || '.', ''), 'VAYRO member')
+    into v_name from public.profiles where id = v_uid;
+  select exists (
+    select 1 from public.order_items i join public.orders o on o.id = i.order_id
+    where o.user_id = v_uid and i.product_id = p_product_id and o.status in ('paid','processing','shipped','delivered')
+  ) into v_verified;
+  insert into public.reviews (product_id, user_id, author_name, rating, fit, size, title, body, verified)
+  values (p_product_id, v_uid, coalesce(v_name, 'VAYRO member'), p_rating, p_fit, nullif(p_size, ''), nullif(trim(coalesce(p_title, '')), ''), trim(p_body), v_verified)
+  on conflict (product_id, user_id) do update set
+    rating = excluded.rating, fit = excluded.fit, size = excluded.size, title = excluded.title, body = excluded.body,
+    verified = excluded.verified, status = 'pending', created_at = now();
+end;
+$$;
+grant execute on function public.submit_review(uuid, int, text, text, text, text) to authenticated;
+
 revoke all on function public.hit_rate_limit_for(text, int, int) from public, anon, authenticated;
 grant execute on function public.hit_rate_limit_for(text, int, int) to service_role;
 revoke all on function public.check_rate(text, int, int) from public, anon, authenticated;
@@ -442,6 +490,7 @@ alter table public.order_items enable row level security;
 alter table public.newsletter_signups enable row level security;
 alter table public.waitlist enable row level security;
 alter table public.contact_messages enable row level security;
+alter table public.reviews enable row level security;
 alter table public.rate_limits enable row level security;  -- no policies: only the functions above touch it
 
 -- profiles: read/update your own; admins read all. Users may only change safe columns.
@@ -452,7 +501,7 @@ create policy "profiles self read" on public.profiles for select using (id = aut
 create policy "profiles self update" on public.profiles for update using (id = auth.uid()) with check (id = auth.uid());
 create policy "profiles admin" on public.profiles for update using (public.is_admin());
 revoke update on public.profiles from authenticated;
-grant update (full_name, phone, locale, region, early_access) on public.profiles to authenticated;
+grant update (full_name, phone, locale, region, early_access, fit_profile) on public.profiles to authenticated;
 
 -- catalogue: everyone reads; admins write.
 create policy "collections read" on public.collections for select using (true);
@@ -471,6 +520,13 @@ create policy "orders own read" on public.orders for select using (user_id = aut
 create policy "orders admin update" on public.orders for update using (public.is_admin()) with check (public.is_admin());
 create policy "order items read" on public.order_items for select
   using (exists (select 1 from public.orders o where o.id = order_id and (o.user_id = auth.uid() or public.is_admin())));
+
+-- reviews: everyone reads approved ones; you see and delete your own; admins moderate (status only).
+create policy "reviews read" on public.reviews for select using (status = 'approved' or user_id = auth.uid() or public.is_admin());
+create policy "reviews delete own" on public.reviews for delete using (user_id = auth.uid() or public.is_admin());
+create policy "reviews admin update" on public.reviews for update using (public.is_admin()) with check (public.is_admin());
+revoke insert, update on public.reviews from anon, authenticated;
+grant update (status) on public.reviews to authenticated;
 
 -- marketing tables: written only through the submit functions; admins can read (and tick off messages).
 create policy "newsletter admin read" on public.newsletter_signups for select using (public.is_admin());

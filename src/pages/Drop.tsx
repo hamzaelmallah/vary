@@ -2,6 +2,7 @@ import { useParams } from "react-router";
 import { Star } from "@/components/brand/Logo";
 import { WaitlistForm } from "@/components/forms/WaitlistForm";
 import { usePrefs } from "@/components/layout/Preferences";
+import { AddToCalendar } from "@/components/product/AddToCalendar";
 import { Countdown } from "@/components/product/Countdown";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Image } from "@/components/ui/Image";
@@ -69,6 +70,7 @@ export default function DropPage() {
             {beforeRelease && (
               <div className="mt-10 space-y-8">
                 <Countdown target={phase === "early-access" ? d.releaseAt : target} size="lg" />
+                <AddToCalendar title={`VAYRO — ${tr(d.name, locale)}`} start={target} path={`/${locale}/drops/${d.slug}`} details={tr(d.description, locale)} />
                 <div className="max-w-md">
                   <p className="mb-2 text-sm">{t("notifyTitle")}</p>
                   <p className="mb-4 text-xs text-mute">{t("notifyText")}</p>

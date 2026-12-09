@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "@/i18n";
 import { t as tr } from "@/lib/format";
 import { Seo } from "@/lib/head";
 import { isSoldOut, sizesOf } from "@/lib/stock";
+import { searchText } from "@/lib/search";
 import { useCatalog, useMounted } from "@/lib/store-data";
 import { CATEGORIES, SIZES } from "@/lib/types";
 
@@ -44,7 +45,7 @@ export default function ShopPage() {
         (!colours.length || colours.includes(colourKey(p.colour.name.en))) &&
         (p.prices[currency] ?? 0) <= max &&
         (!stockOnly || !isSoldOut(p)) &&
-        (!q || `${p.name.en} ${p.name.ar} ${p.colour.name.en} ${p.category} ${p.collection}`.toLowerCase().includes(q)),
+        (!q || searchText(p).includes(q)),
     )
     .sort((a, b) => {
       if (sort === "price-asc") return a.prices[currency] - b.prices[currency];

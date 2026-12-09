@@ -160,7 +160,9 @@
     "available": "Available sizes",
     "quantity": "Quantity",
     "breadcrumb": "Breadcrumb",
-    "readPolicy": "Read the full policy"
+    "readPolicy": "Read the full policy",
+    "stickySize": "Size: {size}",
+    "chooseSize": "Choose size"
   },
   "sizeGuide": {
     "title": "Size guide",
@@ -240,7 +242,9 @@
     "viewDrop": "View drop",
     "editionOf": "Numbered edition of {total} per style",
     "noneUpcoming": "No drop is scheduled right now. Join the list and you’ll hear first when the next one is set.",
-    "notifyDone": "You’re on the list. We’ll message you before it opens."
+    "notifyDone": "You’re on the list. We’ll message you before it opens.",
+    "addToCalendar": "Add to calendar",
+    "calendarFile": "Apple / Outlook"
   },
   "cart": {
     "title": "Your cart",
@@ -409,5 +413,70 @@
     "cta": "Shop what’s still here",
     "eyebrow": "Error 404",
     "home": "Back to home"
+  },
+  "fit": {
+    "cta": "Not sure? Find my size",
+    "title": "Find my size",
+    "intro": "Four quick answers. We compare them with our size chart and suggest the size that will sit the way you like.",
+    "height": "Height (cm)",
+    "weight": "Weight (kg)",
+    "build": "Your build",
+    "build_slim": "Slim",
+    "build_average": "Average",
+    "build_broad": "Broad",
+    "pref": "How you like it to fit",
+    "pref_snug": "Close",
+    "pref_regular": "Regular",
+    "pref_roomy": "Loose",
+    "submit": "Show my size",
+    "error": "Enter a height between 140 and 215 cm and a weight between 35 and 180 kg.",
+    "note": "An estimate from our size chart. Your answers stay on this device, and in your account if you’re signed in.",
+    "yourSize": "Your size: {size}",
+    "between": "Between {size} and {alt}: take {alt} for a looser fit.",
+    "edit": "Change answers"
+  },
+  "delivery": {
+    "arrives": "Arrives {from} – {to}",
+    "arrivesIn": "Delivery in {eta}",
+    "to": "Delivering to",
+    "cutoff": "Order before {hour}:00 and it leaves today.",
+    "tomorrow": "Order now and it leaves tomorrow morning.",
+    "whatsapp": "Questions about this piece? Ask us on WhatsApp",
+    "whatsappText": "Hi VAYRO, I have a question about {product}: {url}"
+  },
+  "reviews": {
+    "title": "Reviews",
+    "summary": "{avg} out of 5 · {count, plural, one {# review} other {# reviews}}",
+    "write": "Write a review",
+    "signInToWrite": "Sign in to write a review",
+    "fitTitle": "How it fits",
+    "fitAria": "Runs small {small}%, true to size {true}%, runs large {large}%",
+    "fit_small": "Runs small",
+    "fit_true": "True to size",
+    "fit_large": "Runs large",
+    "loading": "Loading reviews…",
+    "loadError": "Reviews didn’t load. Refresh to try again.",
+    "empty": "No reviews yet. Bought this piece? Tell the next person how it fits.",
+    "verified": "Verified buyer",
+    "stars": "{n} out of 5 stars",
+    "wore": "wore {size}",
+    "rating": "Your rating",
+    "howFit": "How did it fit?",
+    "sizeBought": "Size you wear",
+    "titleLabel": "Headline (optional)",
+    "body": "Your review",
+    "invalid": "Pick a star rating and write at least 10 characters.",
+    "submit": "Post review",
+    "thanks": "Thanks. Your review shows up here once our team has checked it (usually within a day).",
+    "moderation": "Reviews are checked before they go live. Buyers of this piece get a “Verified buyer” badge."
+  },
+  "search": {
+    "open": "Search",
+    "label": "Search the store",
+    "placeholder": "Search tees, hoodies, colours…",
+    "popular": "Browse by type",
+    "none": "Nothing matches “{q}”. Try a colour or a type, like “black” or “hoodie”.",
+    "seeAll": "See all results for “{q}”",
+    "soldOut": "Sold out"
   }
 }

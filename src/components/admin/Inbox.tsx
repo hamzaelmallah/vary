@@ -9,6 +9,7 @@ const TABS = [
   { key: "messages", label: "Messages", table: "contact_messages" },
   { key: "signups", label: "Sign-ups", table: "newsletter_signups" },
   { key: "waitlist", label: "Waitlist", table: "waitlist" },
+  { key: "reviews", label: "Reviews", table: "reviews" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
@@ -34,12 +35,23 @@ export function Inbox() {
   const load = useCallback(async (c: SupabaseClient) => {
     const { data, error } = await c.from(table).select("*").order("created_at", { ascending: false }).limit(500);
     if (error) throw new Error(error.message);
-    return (data as Row[]) ?? [];
+    const rows = (data as Row[]) ?? [];
+    if (table !== "reviews" || !rows.length) return rows;
+    // Show the product slug next to each review (one small extra query instead of a join).
+    const ids = [...new Set(rows.map((r) => String(r.product_id)))];
+    const { data: products } = await c.from("products").select("id, slug").in("id", ids);
+    const slug = new Map((products ?? []).map((p: { id: string; slug: string }) => [p.id, p.slug]));
+    return rows.map((r): Row => ({ ...r, product: slug.get(String(r.product_id)) ?? String(r.product_id).slice(0, 8) }));
   }, [table]);
   const { data: rows, error, reload } = useAdminData(load);
 
   async function markHandled(id: string, handled: boolean) {
     await (await db()).from("contact_messages").update({ handled }).eq("id", id);
+    void reload();
+  }
+
+  async function moderate(id: string, status: "approved" | "rejected" | "pending") {
+    await (await db()).from("reviews").update({ status }).eq("id", id);
     void reload();
   }
 
@@ -80,7 +92,30 @@ export function Inbox() {
         </ul>
       )}
 
-      {tab !== "messages" && rows && rows.length > 0 && (
+      {tab === "reviews" && (
+        <ul className="space-y-4">
+          {rows?.map((r) => (
+            <li key={String(r.id)} className={`border p-5 text-sm ${r.status === "pending" ? "border-silver" : "border-graphite/60"}`}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <p>
+                  <b>{r.author_name}</b> · {"★".repeat(Number(r.rating))}{"☆".repeat(5 - Number(r.rating))} · {r.product}
+                  {r.verified ? <span className="text-ok"> · verified buyer</span> : null}
+                </p>
+                <span className="text-xs text-mute">{formatDate(String(r.created_at), "en", true)} · <b className="uppercase">{r.status}</b></span>
+              </div>
+              <p className="mt-2 text-xs text-mute">Fit: {r.fit}{r.size ? ` · size ${r.size}` : ""}</p>
+              {r.title && <p className="mt-3 font-medium">{r.title}</p>}
+              <p className="mt-2 whitespace-pre-wrap text-bone/85">{r.body}</p>
+              <div className="mt-4 flex gap-5 text-xs">
+                {r.status !== "approved" && <button onClick={() => moderate(String(r.id), "approved")} className="text-ok underline underline-offset-4">Approve (show on site)</button>}
+                {r.status !== "rejected" && <button onClick={() => moderate(String(r.id), "rejected")} className="text-danger underline underline-offset-4">Reject (hide)</button>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {(tab === "signups" || tab === "waitlist") && rows && rows.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>

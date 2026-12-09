@@ -1,8 +1,10 @@
 import { useParams } from "react-router";
 import { usePrefs } from "@/components/layout/Preferences";
+import { DeliveryEstimate } from "@/components/product/DeliveryEstimate";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductGallery, type GalleryImage } from "@/components/product/ProductGallery";
 import { PurchasePanel, type PurchaseState } from "@/components/product/PurchasePanel";
+import { Reviews } from "@/components/product/Reviews";
 import { useLocale, useTranslations } from "@/i18n";
 import { Link } from "@/i18n/navigation";
 import { collectionFor, dropFor } from "@/lib/catalog";
@@ -143,6 +145,11 @@ export default function ProductPage() {
             <div className="mt-8">
               <PurchasePanel product={p} sizes={sizesOf(p)} state={state} />
             </div>
+            {state.canBuy && !soldOut && (
+              <div className="mt-6">
+                <DeliveryEstimate productName={name} path={`/${locale}/product/${p.slug}`} />
+              </div>
+            )}
             <div className="mt-10 divide-y divide-graphite border-y border-graphite">
               {sections.map((s) => (
                 <details key={s.title} open={s.open} className="group">
@@ -157,6 +164,8 @@ export default function ProductPage() {
           </div>
         </div>
       </div>
+
+      <Reviews product={p} sizes={sizesOf(p)} />
 
       {look.length > 0 && (
         <section aria-labelledby="look" className="mx-auto mt-32 max-w-[1600px] px-4 sm:px-8">
