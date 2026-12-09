@@ -1,7 +1,5 @@
-"use client";
-
-import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { Image } from "@/components/ui/Image";
+import { useTranslations } from "@/i18n";
 import { useEffect, useState } from "react";
 import { usePrefs } from "@/components/layout/Preferences";
 import { Link } from "@/i18n/navigation";

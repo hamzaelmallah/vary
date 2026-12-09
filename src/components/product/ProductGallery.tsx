@@ -1,7 +1,5 @@
-"use client";
-
-import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { Image } from "@/components/ui/Image";
+import { useTranslations } from "@/i18n";
 import { useState } from "react";
 import { ZoomIcon } from "@/components/brand/Icons";
 import { Modal } from "./Modal";
@@ -45,7 +43,7 @@ export function ProductGallery({ images, soldOut }: { images: GalleryImage[]; so
           aria-label={`${t("zoom")}: ${img.alt}`}
           data-cursor="product"
         >
-          <Image src={img.src} alt={img.alt} fill preload={active === 0} loading="eager" fetchPriority={active === 0 ? "high" : undefined} sizes="(min-width: 1024px) 50vw, 100vw" quality={90} className={`object-cover ${soldOut ? "opacity-60" : ""}`} />
+          <Image src={img.src} alt={img.alt} fill preload={active === 0} sizes="(min-width: 1024px) 50vw, 100vw" className={`object-cover ${soldOut ? "opacity-60" : ""}`} />
           <span className="absolute bottom-4 end-4 flex items-center gap-2 bg-ink/70 px-3 py-2 text-[10px] tracking-[0.25em] uppercase opacity-80 group-hover:opacity-100">
             <ZoomIcon className="h-4 w-4" /> {img.label}
           </span>
@@ -59,7 +57,7 @@ export function ProductGallery({ images, soldOut }: { images: GalleryImage[]; so
             setOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
           }}
         >
-          <Image src={img.src} alt={img.alt} fill sizes="100vw" quality={90} className="object-contain transition-transform duration-200 hover:scale-[2.2]" style={{ transformOrigin: origin }} />
+          <Image src={img.src} alt={img.alt} fill sizes="100vw" className="object-contain transition-transform duration-200 hover:scale-[2.2]" style={{ transformOrigin: origin }} />
         </div>
         <div className="mt-4 flex gap-2">
           {images.map((im, i) => (

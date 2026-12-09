@@ -14,6 +14,7 @@ drop table if exists public.wishlists cascade;
 drop table if exists public.waitlist cascade;
 drop table if exists public.newsletter_signups cascade;
 drop table if exists public.contact_messages cascade;
+drop table if exists public.rate_limits cascade;
 drop table if exists public.addresses cascade;
 drop table if exists public.product_stock cascade;
 drop table if exists public.products cascade;
@@ -194,14 +195,14 @@ create index on public.orders (user_id);
 create index on public.orders (status);
 create index on public.order_items (order_id);
 
--- ---------- marketing ----------
+-- ---------- marketing (filled only through the submit functions below) ----------
 create table public.newsletter_signups (
   id uuid primary key default gen_random_uuid(),
-  email text unique,
-  whatsapp text unique,
-  locale text not null default 'en',
-  region text not null default 'EG',
-  source text,
+  email text unique check (email is null or (length(email) <= 254 and email ~* '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$')),
+  whatsapp text unique check (whatsapp is null or whatsapp ~ '^\+?[0-9]{7,15}$'),
+  locale text not null default 'en' check (locale in ('en','ar')),
+  region text not null default 'EG' check (length(region) <= 4),
+  source text check (length(source) <= 40),
   created_at timestamptz not null default now(),
   check (email is not null or whatsapp is not null)
 );
@@ -209,24 +210,35 @@ create table public.newsletter_signups (
 create table public.waitlist (
   id uuid primary key default gen_random_uuid(),
   kind text not null check (kind in ('drop','restock')),
-  email text not null,
+  email text not null check (length(email) <= 254 and email ~* '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$'),
   product_id uuid references public.products (id) on delete cascade,
   drop_slug text references public.drops (slug) on delete cascade,
-  size text,
-  locale text not null default 'en',
+  size text check (size is null or size in ('XS','S','M','L','XL','XXL','OS')),
+  locale text not null default 'en' check (locale in ('en','ar')),
   user_id uuid references auth.users (id) on delete set null,
   notified_at timestamptz,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  check (product_id is not null or drop_slug is not null)
 );
 create unique index waitlist_unique on public.waitlist (kind, email, coalesce(product_id::text, ''), coalesce(drop_slug, ''), coalesce(size, ''));
 
 create table public.contact_messages (
   id uuid primary key default gen_random_uuid(),
-  name text not null,
-  email text not null,
-  order_number text,
-  message text not null,
+  name text not null check (length(name) between 2 and 100),
+  email text not null check (length(email) <= 254 and email ~* '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$'),
+  order_number text check (length(order_number) <= 40),
+  message text not null check (length(message) between 10 and 4000),
+  handled boolean not null default false,   -- ticked off in /admin/inbox
+  notified boolean not null default false,  -- owner was emailed (functions/api/notify.ts)
   created_at timestamptz not null default now()
+);
+
+-- Simple rate limiting for the public forms: one row per visitor + form + time window.
+create table public.rate_limits (
+  key text not null,
+  window_start timestamptz not null,
+  hits int not null default 0,
+  primary key (key, window_start)
 );
 
 -- ---------- updated_at ----------
@@ -311,6 +323,111 @@ revoke all on function public.release_order_stock(uuid) from public, anon;
 grant execute on function public.release_order_stock(uuid) to authenticated, service_role;
 
 -- ============================================================================
+-- Public form functions (called from the website with the anon key).
+-- The tables above have NO insert policy: these functions are the only way in.
+-- Each one re-checks the input, quietly ignores bots (honeypot) and rate-limits.
+-- ============================================================================
+
+-- Counts a hit for `p_key` in the current window; false once `p_max` is passed.
+create or replace function public.hit_rate_limit_for(p_key text, p_max int, p_window_seconds int) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare
+  v_window timestamptz := to_timestamp(floor(extract(epoch from now()) / p_window_seconds) * p_window_seconds);
+  v_hits int;
+begin
+  insert into public.rate_limits (key, window_start, hits) values (p_key, v_window, 1)
+  on conflict (key, window_start) do update set hits = public.rate_limits.hits + 1
+  returning hits into v_hits;
+  -- Tidy up old windows now and then.
+  if random() < 0.02 then delete from public.rate_limits where window_start < now() - interval '1 day'; end if;
+  return v_hits <= p_max;
+end;
+$$;
+
+-- The visitor's IP address as Supabase received it, hashed (we never store the raw IP).
+create or replace function public.client_key() returns text
+language sql stable as $$
+  select md5(coalesce(
+    current_setting('request.headers', true)::json ->> 'cf-connecting-ip',
+    nullif(split_part(coalesce(current_setting('request.headers', true)::json ->> 'x-forwarded-for', ''), ',', 1), ''),
+    'unknown'));
+$$;
+
+create or replace function public.check_rate(p_form text, p_max int, p_window_seconds int) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.hit_rate_limit_for(p_form || ':' || public.client_key(), p_max, p_window_seconds) then
+    raise exception 'rate_limited' using errcode = 'P0429';
+  end if;
+end;
+$$;
+
+create or replace function public.submit_contact(p_name text, p_email text, p_order_number text, p_message text, p_trap text default '')
+returns uuid language plpgsql security definer set search_path = public as $$
+declare v_id uuid;
+begin
+  if coalesce(p_trap, '') <> '' then return null; end if;  -- bot: pretend it worked
+  perform public.check_rate('contact', 5, 600);
+  insert into public.contact_messages (name, email, order_number, message)
+  values (trim(p_name), lower(trim(p_email)), nullif(trim(coalesce(p_order_number, '')), ''), trim(p_message))
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+create or replace function public.join_newsletter(p_email text, p_whatsapp text, p_locale text, p_region text, p_source text, p_trap text default '')
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(p_trap, '') <> '' then return; end if;
+  perform public.check_rate('newsletter', 5, 600);
+  insert into public.newsletter_signups (email, whatsapp, locale, region, source)
+  values (nullif(lower(trim(coalesce(p_email, ''))), ''), nullif(regexp_replace(coalesce(p_whatsapp, ''), '[\s-]', '', 'g'), ''),
+          coalesce(p_locale, 'en'), coalesce(p_region, 'EG'), left(coalesce(p_source, 'site'), 40))
+  on conflict do nothing;
+end;
+$$;
+
+create or replace function public.join_waitlist(p_kind text, p_email text, p_product_id uuid, p_drop_slug text, p_size text, p_locale text, p_trap text default '')
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(p_trap, '') <> '' then return; end if;
+  perform public.check_rate('waitlist', 10, 600);
+  insert into public.waitlist (kind, email, product_id, drop_slug, size, locale, user_id)
+  values (p_kind, lower(trim(p_email)), p_product_id, p_drop_slug, p_size, coalesce(p_locale, 'en'), auth.uid())
+  on conflict do nothing;
+end;
+$$;
+
+-- Order confirmation page: needs the order number AND its secret token (from the link in the email).
+create or replace function public.get_order_public(p_number text, p_token uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select to_jsonb(o) - 'user_id' - 'payment_reference' - 'notes' || jsonb_build_object(
+    'order_items', coalesce((select jsonb_agg(to_jsonb(i) order by i.name) from public.order_items i where i.order_id = o.id), '[]'::jsonb))
+  from public.orders o
+  where o.order_number = p_number and o.public_token = p_token;
+$$;
+
+-- Admin: change an order's status. Cancelling puts the stock back (once). Refunds don't: the item may not come back.
+create or replace function public.set_order_status(p_order_id uuid, p_status text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  update public.orders set status = p_status where id = p_order_id;
+  if p_status = 'cancelled' then perform public.release_order_stock(p_order_id); end if;
+end;
+$$;
+
+revoke all on function public.hit_rate_limit_for(text, int, int) from public, anon, authenticated;
+grant execute on function public.hit_rate_limit_for(text, int, int) to service_role;
+revoke all on function public.check_rate(text, int, int) from public, anon, authenticated;
+revoke all on function public.set_order_status(uuid, text) from public, anon;
+grant execute on function public.set_order_status(uuid, text) to authenticated;
+grant execute on function public.submit_contact(text, text, text, text, text) to anon, authenticated;
+grant execute on function public.join_newsletter(text, text, text, text, text, text) to anon, authenticated;
+grant execute on function public.join_waitlist(text, text, uuid, text, text, text, text) to anon, authenticated;
+grant execute on function public.get_order_public(text, uuid) to anon, authenticated;
+
+-- ============================================================================
 -- Row Level Security
 -- ============================================================================
 alter table public.profiles enable row level security;
@@ -325,6 +442,7 @@ alter table public.order_items enable row level security;
 alter table public.newsletter_signups enable row level security;
 alter table public.waitlist enable row level security;
 alter table public.contact_messages enable row level security;
+alter table public.rate_limits enable row level security;  -- no policies: only the functions above touch it
 
 -- profiles: read/update your own; admins read all. Users may only change safe columns.
 drop policy if exists "profiles self read" on public.profiles;
@@ -354,10 +472,13 @@ create policy "orders admin update" on public.orders for update using (public.is
 create policy "order items read" on public.order_items for select
   using (exists (select 1 from public.orders o where o.id = order_id and (o.user_id = auth.uid() or public.is_admin())));
 
--- marketing tables: written by the server (service role); admins can read.
+-- marketing tables: written only through the submit functions; admins can read (and tick off messages).
 create policy "newsletter admin read" on public.newsletter_signups for select using (public.is_admin());
 create policy "waitlist admin read" on public.waitlist for select using (public.is_admin());
 create policy "contact admin read" on public.contact_messages for select using (public.is_admin());
+create policy "contact admin update" on public.contact_messages for update using (public.is_admin()) with check (public.is_admin());
+revoke update on public.contact_messages from authenticated;
+grant update (handled) on public.contact_messages to authenticated;
 
 -- ============================================================================
 -- Storage bucket for product photos uploaded from /admin

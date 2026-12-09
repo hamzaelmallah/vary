@@ -1,6 +1,4 @@
-"use client";
-
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/i18n";
 import { useState } from "react";
 import { BOTTOMS_CM, TOPS_CM, toInches } from "@/lib/size-guide";
 

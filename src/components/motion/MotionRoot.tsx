@@ -1,29 +1,38 @@
-"use client";
-
-import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
-import Lenis from "lenis";
+import { LazyMotion, MotionConfig } from "framer-motion";
 import { useEffect } from "react";
 
-/** Framer Motion features + Lenis smooth scrolling (off when reduced motion is requested). */
+type LenisLike = { raf: (t: number) => void; stop: () => void; start: () => void; destroy: () => void };
+const loadFeatures = () => import("./motion-features").then((m) => m.default);
+
+/**
+ * Animation engine (loaded after the page is visible) + Lenis smooth scrolling.
+ * Both switch off when the visitor asks for reduced motion.
+ */
 export function MotionRoot({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.12, smoothWheel: true });
-    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+    let lenis: LenisLike | undefined;
     let raf = 0;
-    const loop = (t: number) => {
-      lenis.raf(t);
+    let cancelled = false;
+    void import("lenis").then(({ default: Lenis }) => {
+      if (cancelled) return;
+      lenis = new Lenis({ lerp: 0.12, smoothWheel: true }) as LenisLike;
+      (window as unknown as { __lenis?: LenisLike }).__lenis = lenis;
+      const loop = (t: number) => {
+        lenis?.raf(t);
+        raf = requestAnimationFrame(loop);
+      };
       raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
+    });
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
-      lenis.destroy();
+      lenis?.destroy();
     };
   }, []);
 
   return (
-    <LazyMotion features={domAnimation} strict>
+    <LazyMotion features={loadFeatures} strict>
       <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </LazyMotion>
   );
@@ -31,7 +40,7 @@ export function MotionRoot({ children }: { children: React.ReactNode }) {
 
 /** Stop/start smooth scrolling while a modal or drawer is open. */
 export function lockScroll(locked: boolean) {
-  const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+  const lenis = (window as unknown as { __lenis?: LenisLike }).__lenis;
   if (locked) lenis?.stop();
   else lenis?.start();
   document.documentElement.style.overflow = locked ? "hidden" : "";

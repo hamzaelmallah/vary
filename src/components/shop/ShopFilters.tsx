@@ -1,7 +1,5 @@
-"use client";
-
-import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
+import { useTranslations } from "@/i18n";
+import { useSearchParams } from "react-router";
 import { useState, useTransition } from "react";
 import { CloseIcon } from "@/components/brand/Icons";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -25,7 +23,7 @@ export function ShopFilters({ o }: { o: FilterOptions }) {
   const t = useTranslations("shop");
   const router = useRouter();
   const pathname = usePathname();
-  const params = useSearchParams();
+  const [params] = useSearchParams();
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
 
@@ -33,7 +31,7 @@ export function ShopFilters({ o }: { o: FilterOptions }) {
     const p = new URLSearchParams(params.toString());
     mutate(p);
     const qs = p.toString();
-    start(() => router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false }));
+    start(() => router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { preventScrollReset: true }));
   }
 
   const list = (k: string) => (params.get(k) ?? "").split(",").filter(Boolean);
@@ -142,7 +140,7 @@ export function ShopFilters({ o }: { o: FilterOptions }) {
         {t("inStockOnly")}
       </label>
 
-      <button type="button" onClick={() => start(() => router.replace(pathname, { scroll: false }))} className="text-xs tracking-[0.25em] text-mute uppercase underline underline-offset-4 hover:text-bone">
+      <button type="button" onClick={() => start(() => router.replace(pathname, { preventScrollReset: true }))} className="text-xs tracking-[0.25em] text-mute uppercase underline underline-offset-4 hover:text-bone">
         {t("clear")}
       </button>
     </div>
@@ -183,7 +181,7 @@ export function SortSelect() {
   const t = useTranslations("shop");
   const router = useRouter();
   const pathname = usePathname();
-  const params = useSearchParams();
+  const [params] = useSearchParams();
   return (
     <div className="flex items-center gap-3">
       <label htmlFor="sort" className="label">{t("sort")}</label>
@@ -194,7 +192,7 @@ export function SortSelect() {
           const p = new URLSearchParams(params.toString());
           if (e.target.value === "featured") p.delete("sort");
           else p.set("sort", e.target.value);
-          router.replace(`${pathname}?${p.toString()}`, { scroll: false });
+          router.replace(`${pathname}?${p.toString()}`, { preventScrollReset: true });
         }}
         className="border border-graphite bg-ink px-3 py-2 text-xs text-bone"
       >

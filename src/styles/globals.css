@@ -1,0 +1,174 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "lenis/dist/lenis.css";
+
+/* Prices: every currency is in the HTML; show only the visitor's (set on <html> by the boot script). */
+html[data-region="EG"] [data-cur]:not([data-cur="EGP"]),
+html[data-region="US"] [data-cur]:not([data-cur="USD"]),
+html:not([data-region]) [data-cur]:not([data-cur="EGP"]) {
+  display: none;
+}
+
+/* Returning visitors have already passed the welcome gate. */
+html[data-gate="done"] #gate {
+  display: none;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-sans);
+  background: var(--color-ink);
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+html[lang="ar"] body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-arabic);
+}
+
+/* Arabic letters must join: never letter-space Arabic text. */
+[dir="rtl"] [class*="tracking-"]:not(.keep-tracking),
+[dir="rtl"] .label {
+  letter-spacing: 0 !important;
+}
+
+::selection {
+  background: var(--color-silver);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-silver);
+  outline-offset: 3px;
+}
+
+/* ---------- brand utilities ---------- */
+
+@utility label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+}
+
+@utility display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+}
+
+@utility text-silver {
+  background: var(--silver-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility hairline {
+  background: linear-gradient(90deg, transparent, var(--color-silver), transparent);
+  height: 1px;
+}
+
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: overlay;
+  }
+}
+
+@utility brushed {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #1d1d21 0%, #111113 100%);
+}
+
+/* Soft-edge mask for reference photos that sit on grey studio backgrounds. */
+@utility fade-edges {
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 52%, transparent 100%);
+}
+
+/* ---------- motion helpers ---------- */
+
+.reveal-pending {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+.reveal-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo);
+}
+
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+}
+.split-word > span {
+  display: inline-block;
+  transition: transform 0.9s var(--ease-out-expo);
+}
+.split-pending .split-word > span {
+  transform: translateY(105%);
+}
+
+/* Custom cursor (desktop with a mouse only). */
+html.has-cursor,
+html.has-cursor a,
+html.has-cursor button {
+  cursor: none;
+}
+html.has-cursor input,
+html.has-cursor textarea,
+html.has-cursor select {
+  cursor: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-pending,
+  .split-pending .split-word > span {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hide number input spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}

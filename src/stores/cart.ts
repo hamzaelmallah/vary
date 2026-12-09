@@ -1,5 +1,3 @@
-"use client";
-
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Currency, Localized, Size } from "@/lib/types";
@@ -63,6 +61,8 @@ export const useCart = create<CartState>()(
       name: "vayro-cart",
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ items: s.items }),
+      // Read localStorage only after the prerendered page has hydrated.
+      skipHydration: true,
     },
   ),
 );

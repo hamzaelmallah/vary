@@ -1,5 +1,3 @@
-"use client";
-
 import { useLayoutEffect, useRef, useState, type ElementType } from "react";
 
 /** Heading that reveals word by word when it scrolls in. Screen readers get the plain text. */

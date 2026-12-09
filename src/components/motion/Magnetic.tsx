@@ -1,5 +1,3 @@
-"use client";
-
 import { m, useMotionValue, useSpring } from "framer-motion";
 import { useRef, type ReactNode } from "react";
 

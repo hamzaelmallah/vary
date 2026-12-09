@@ -1,10 +1,10 @@
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "@/i18n";
 import { BreathIcon, FeatherIcon, StretchIcon } from "@/components/brand/Icons";
 import { Reveal } from "@/components/motion/Reveal";
 import { SplitText } from "@/components/motion/SplitText";
 
-export async function FeatureStrip() {
-  const t = await getTranslations("home");
+export function FeatureStrip() {
+  const t = useTranslations("home");
   const items = [
     { Icon: BreathIcon, title: t("featureBreathable"), text: t("featureBreathableText") },
     { Icon: FeatherIcon, title: t("featureLight"), text: t("featureLightText") },

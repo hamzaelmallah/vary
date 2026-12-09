@@ -1,8 +1,6 @@
-"use client";
-
 import { AnimatePresence, m } from "framer-motion";
-import Image from "next/image";
-import { useLocale, useTranslations } from "next-intl";
+import { Image } from "@/components/ui/Image";
+import { useLocale, useTranslations } from "@/i18n";
 import { useEffect, useRef } from "react";
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/brand/Icons";
 import { lockScroll } from "@/components/motion/MotionRoot";

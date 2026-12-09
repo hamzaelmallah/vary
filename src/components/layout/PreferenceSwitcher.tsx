@@ -1,6 +1,4 @@
-"use client";
-
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/i18n";
 import { REGIONS, REGION_CODES } from "@/lib/regions";
 import type { Locale, RegionCode } from "@/lib/types";
 import { usePrefs } from "./Preferences";

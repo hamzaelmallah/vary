@@ -1,19 +1,26 @@
-"use client";
-
 import { m } from "framer-motion";
-import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "@/i18n";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { V_PATHS } from "@/components/brand/Logo";
 import { lockScroll } from "@/components/motion/MotionRoot";
 import { REGIONS, REGION_CODES } from "@/lib/regions";
 import type { Locale, RegionCode } from "@/lib/types";
+import { usePrefs } from "./Preferences";
 import { usePreferenceActions } from "./usePreferenceActions";
 
+// The boot script marks <html data-gate="done"> for returning visitors, so the
+// prerendered gate is hidden by CSS before anything paints.
+const passedGate = () => document.documentElement.dataset.gate === "done";
+const noopSubscribe = () => () => {};
+
 /** Full-screen first-visit gate: logo draws in, pick language + region, ENTER. */
-export function EntryGate({ initialRegion }: { initialRegion: RegionCode }) {
+export function EntryGate() {
   const t = useTranslations("gate");
   const { apply, locale: current } = usePreferenceActions();
-  const [open, setOpen] = useState(true);
+  const { region: initialRegion } = usePrefs();
+  const passed = useSyncExternalStore(noopSubscribe, passedGate, () => false);
+  const [closed, setClosed] = useState(false);
+  const open = !passed && !closed;
   const [locale, setLocale] = useState<Locale>(current);
   const [region, setRegion] = useState<RegionCode>(initialRegion);
   const dialog = useRef<HTMLDivElement>(null);
@@ -26,7 +33,7 @@ export function EntryGate({ initialRegion }: { initialRegion: RegionCode }) {
   }, [open]);
 
   function enter() {
-    setOpen(false);
+    setClosed(true);
     apply({ locale, region, passGate: true });
   }
 
@@ -51,6 +58,7 @@ export function EntryGate({ initialRegion }: { initialRegion: RegionCode }) {
   return (
     <div
       ref={dialog}
+      id="gate"
       role="dialog"
       aria-modal="true"
       aria-labelledby="gate-title"

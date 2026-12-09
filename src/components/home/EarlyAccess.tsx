@@ -1,9 +1,9 @@
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "@/i18n";
 import { SilverLines, Star } from "@/components/brand/Logo";
 import { SignupForm } from "@/components/forms/SignupForm";
 
-export async function EarlyAccess() {
-  const t = await getTranslations("home");
+export function EarlyAccess() {
+  const t = useTranslations("home");
   return (
     <section aria-labelledby="early" className="relative mx-4 overflow-hidden border border-graphite bg-charcoal sm:mx-8">
       <SilverLines className="absolute inset-0 h-full w-full opacity-40" />

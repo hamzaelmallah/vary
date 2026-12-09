@@ -1,9 +1,5 @@
-import "server-only";
-
-import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import * as seed from "../../data/products";
-import { getAdminSupabase, getServerSupabase } from "./supabase/server";
 import type { Catalog, Category, Collection, Currency, Drop, Fit, Product, Size } from "./types";
 
 /* ---------- database row shapes (see supabase/schema.sql) ---------- */
@@ -111,7 +107,7 @@ export function dropFromRow(r: DropRow): Drop {
   };
 }
 
-const staticCatalog: Catalog = {
+export const staticCatalog: Catalog = {
   products: seed.products,
   collections: seed.collections,
   drops: seed.drops,
@@ -128,7 +124,7 @@ export async function loadCatalog(client: SupabaseClient | null, includeInactive
     client.from("drops").select("*").order("release_at"),
   ]);
   if (p.error || c.error || d.error) {
-    console.error("[catalog] Supabase read failed, using the static catalogue.", p.error ?? c.error ?? d.error);
+    console.warn("[catalog] Supabase read failed, using the static catalogue.", p.error ?? c.error ?? d.error);
     return staticCatalog;
   }
   return {
@@ -139,16 +135,7 @@ export async function loadCatalog(client: SupabaseClient | null, includeInactive
   };
 }
 
-/** Public catalogue for rendering pages (memoised per request). */
-export const getCatalog = cache(async (): Promise<Catalog> => loadCatalog(await getServerSupabase()));
-
-/** Fresh catalogue read with the service role, for checkout and webhooks. */
-export async function getCatalogForCheckout(): Promise<Catalog> {
-  return loadCatalog(getAdminSupabase());
-}
-
-export async function getProduct(slug: string) {
-  const c = await getCatalog();
+export function getProductBySlug(c: Catalog, slug: string) {
   return c.products.find((p) => p.slug === slug) ?? null;
 }
 

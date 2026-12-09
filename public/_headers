@@ -1,0 +1,25 @@
+# Security + caching headers for Cloudflare Pages.
+# The script hash and Supabase address placeholders below are filled in by scripts/prerender.mjs at build time.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' {{BOOT_HASH}}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' {{SUPABASE}}; media-src 'self' https:; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://accept.paymob.com; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+# Hashed build files never change: cache for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/_img/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Photos may be replaced under the same name: cache for a week.
+/products/*
+  Cache-Control: public, max-age=604800
+/editorial/*
+  Cache-Control: public, max-age=604800

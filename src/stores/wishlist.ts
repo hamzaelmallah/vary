@@ -1,8 +1,6 @@
-"use client";
-
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { getBrowserSupabase } from "@/lib/supabase/client";
+import { getSupabase } from "@/lib/supabase.js";
 
 interface WishlistState {
   ids: string[];
@@ -21,15 +19,18 @@ export const useWishlist = create<WishlistState>()(
         const has = get().ids.includes(productId);
         set({ ids: has ? get().ids.filter((i) => i !== productId) : [...get().ids, productId] });
         const { userId } = get();
-        const db = getBrowserSupabase();
-        if (!userId || !db) return;
-        if (has) void db.from("wishlists").delete().eq("user_id", userId).eq("product_id", productId);
-        else void db.from("wishlists").upsert({ user_id: userId, product_id: productId });
+        if (!userId) return;
+        void getSupabase().then((db) => {
+          if (!db) return;
+          if (has) void db.from("wishlists").delete().eq("user_id", userId).eq("product_id", productId);
+          else void db.from("wishlists").upsert({ user_id: userId, product_id: productId });
+        });
       },
       sync: async (userId) => {
         set({ userId });
-        const db = getBrowserSupabase();
-        if (!userId || !db) return;
+        if (!userId) return;
+        const db = await getSupabase();
+        if (!db) return;
         const { data } = await db.from("wishlists").select("product_id").eq("user_id", userId);
         const remote = (data ?? []).map((r: { product_id: string }) => r.product_id);
         const local = get().ids;
@@ -38,6 +39,6 @@ export const useWishlist = create<WishlistState>()(
         set({ ids: Array.from(new Set([...remote, ...local])) });
       },
     }),
-    { name: "vayro-wishlist", storage: createJSONStorage(() => localStorage), partialize: (s) => ({ ids: s.ids }) },
+    { name: "vayro-wishlist", storage: createJSONStorage(() => localStorage), partialize: (s) => ({ ids: s.ids }), skipHydration: true },
   ),
 );

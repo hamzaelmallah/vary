@@ -1,5 +1,3 @@
-"use client";
-
 import { m, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useRef } from "react";
 import { VMark } from "@/components/brand/Logo";

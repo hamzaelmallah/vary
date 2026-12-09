@@ -1,7 +1,5 @@
-"use client";
-
 import { m, useScroll, useTransform } from "framer-motion";
-import Image from "next/image";
+import { Image } from "@/components/ui/Image";
 import { useRef } from "react";
 import { ArrowIcon } from "@/components/brand/Icons";
 import { SilverLines, Star } from "@/components/brand/Logo";
@@ -57,8 +55,6 @@ export function Hero(p: Props) {
             alt=""
             fill
             preload
-            fetchPriority="high"
-            loading="eager"
             sizes="(min-width: 640px) 440px, 78vw"
             className="fade-edges object-cover object-top"
           />

@@ -1,5 +1,3 @@
-"use client";
-
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { CloseIcon } from "@/components/brand/Icons";

@@ -1,6 +1,4 @@
-"use client";
-
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/i18n";
 import { useState } from "react";
 import { WaitlistForm } from "@/components/forms/WaitlistForm";
 import { usePrefs } from "@/components/layout/Preferences";

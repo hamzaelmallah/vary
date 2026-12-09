@@ -1,7 +1,8 @@
-import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { Image } from "@/components/ui/Image";
+import { useTranslations } from "@/i18n";
 import { Link } from "@/i18n/navigation";
-import { formatPrice, t as tr } from "@/lib/format";
+import { Price } from "@/components/ui/Price";
+import { t as tr } from "@/lib/format";
 import { LOW_STOCK_THRESHOLD, isSoldOut, sizesOf, totalStock } from "@/lib/stock";
 import type { Currency, Locale, Product } from "@/lib/types";
 import { WishlistButton } from "./WishlistButton";
@@ -9,20 +10,20 @@ import { WishlistButton } from "./WishlistButton";
 /**
  * Product tile. On hover/focus the image swaps to the back view and the sizes in stock appear.
  */
-export async function ProductCard({
+export function ProductCard({
   product: p,
   locale,
-  currency,
   priority = false,
   sizes = "(min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw",
 }: {
   product: Product;
   locale: Locale;
-  currency: Currency;
+  /** @deprecated prices show in every currency; CSS picks the visitor's. */
+  currency?: Currency;
   priority?: boolean;
   sizes?: string;
 }) {
-  const t = await getTranslations("product");
+  const t = useTranslations("product");
   const soldOut = isSoldOut(p);
   const left = totalStock(p);
   const name = tr(p.name, locale);
@@ -36,7 +37,7 @@ export async function ProductCard({
             alt={`${name} — ${t("front")}`}
             fill
             sizes={sizes}
-            loading={priority ? "eager" : "lazy"}
+            preload={priority}
             className={`object-cover transition-all duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03] ${p.images.back ? "group-hover:opacity-0 group-focus-within:opacity-0" : ""} ${soldOut ? "opacity-50" : ""}`}
           />
           {p.images.back && (
@@ -77,7 +78,7 @@ export async function ProductCard({
             <h3 className="text-sm leading-snug text-bone">{name}</h3>
             <p className="mt-1 text-xs text-mute">{tr(p.colour.name, locale)}</p>
           </div>
-          <p className={`shrink-0 text-sm tabular-nums ${soldOut ? "text-mute" : ""}`}>{formatPrice(p.prices[currency], currency, locale)}</p>
+          <Price prices={p.prices} className={`shrink-0 text-sm tabular-nums ${soldOut ? "text-mute" : ""}`} />
         </div>
       </Link>
       <WishlistButton productId={p.id} className="absolute end-2 top-2 p-2" />

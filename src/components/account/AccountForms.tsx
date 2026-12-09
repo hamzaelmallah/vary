@@ -1,29 +1,25 @@
-"use client";
-
-import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "@/i18n";
 import { useState } from "react";
 import { usePrefs } from "@/components/layout/Preferences";
 import { EG_GOVERNORATES, REGIONS, REGION_CODES, US_STATES } from "@/lib/regions";
-import { getBrowserSupabase } from "@/lib/supabase/client";
+import { getSupabase } from "@/lib/supabase.js";
 import type { RegionCode } from "@/lib/types";
 import type { SavedAddress } from "@/components/checkout/CheckoutForm";
 
 const input = "w-full border border-graphite bg-transparent px-4 py-3 text-sm text-bone focus:border-silver focus:outline-none";
 const btn = "border border-silver px-6 py-3 text-xs tracking-[0.3em] uppercase hover:bg-silver hover:text-ink disabled:opacity-50";
 
-export function ProfileForm({ userId, fullName, phone }: { userId: string; fullName: string; phone: string }) {
+export function ProfileForm({ userId, fullName, phone, onSaved }: { userId: string; fullName: string; phone: string; onSaved?: () => void }) {
   const t = useTranslations("account");
   const tc = useTranslations("common");
-  const router = useRouter();
   const [f, setF] = useState({ fullName, phone });
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setState("saving");
-    const { error } = (await getBrowserSupabase()?.from("profiles").update({ full_name: f.fullName, phone: f.phone }).eq("id", userId)) ?? { error: true };
+    const { error } = (await (await getSupabase())?.from("profiles").update({ full_name: f.fullName, phone: f.phone }).eq("id", userId)) ?? { error: true };
     setState(error ? "error" : "saved");
-    router.refresh();
+    onSaved?.();
   }
   return (
     <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
@@ -52,7 +48,7 @@ export function PasswordForm() {
     <form
       onSubmit={async (e) => {
         e.preventDefault();
-        const { error } = (await getBrowserSupabase()?.auth.updateUser({ password: pw })) ?? { error: true };
+        const { error } = (await (await getSupabase())?.auth.updateUser({ password: pw })) ?? { error: true };
         setState(error ? "error" : "saved");
       }}
       className="flex flex-col gap-3 sm:flex-row"
@@ -67,7 +63,7 @@ export function PasswordForm() {
 
 export function MembershipToggle({ userId, active }: { userId: string; active: boolean }) {
   const t = useTranslations("account");
-  const router = useRouter();
+  const { refreshProfile } = usePrefs();
   const [busy, setBusy] = useState(false);
   return (
     <div className="space-y-4">
@@ -78,9 +74,9 @@ export function MembershipToggle({ userId, active }: { userId: string; active: b
         className={active ? "text-xs text-mute underline underline-offset-4" : btn}
         onClick={async () => {
           setBusy(true);
-          await getBrowserSupabase()?.from("profiles").update({ early_access: !active }).eq("id", userId);
+          await (await getSupabase())?.from("profiles").update({ early_access: !active }).eq("id", userId);
+          await refreshProfile();
           setBusy(false);
-          router.refresh();
         }}
       >
         {active ? t("memberLeave") : t("memberJoin")}
@@ -89,12 +85,11 @@ export function MembershipToggle({ userId, active }: { userId: string; active: b
   );
 }
 
-export function AddressBook({ userId, addresses }: { userId: string; addresses: SavedAddress[] }) {
+export function AddressBook({ userId, addresses, onChange }: { userId: string; addresses: SavedAddress[]; onChange: () => void }) {
   const t = useTranslations("account");
   const tco = useTranslations("checkout");
   const tc = useTranslations("common");
   const { locale, region } = usePrefs();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const empty = { label: "", full_name: "", phone: "", country: region as RegionCode, area: "", city: "", line1: "", line2: "", postal_code: "" };
   const [f, setF] = useState(empty);
@@ -102,14 +97,14 @@ export function AddressBook({ userId, addresses }: { userId: string; addresses: 
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    await getBrowserSupabase()?.from("addresses").insert({ ...f, user_id: userId, line2: f.line2 || null, postal_code: f.postal_code || null, label: f.label || null });
+    await (await getSupabase())?.from("addresses").insert({ ...f, user_id: userId, line2: f.line2 || null, postal_code: f.postal_code || null, label: f.label || null });
     setF(empty);
     setOpen(false);
-    router.refresh();
+    onChange();
   }
   async function remove(id: string) {
-    await getBrowserSupabase()?.from("addresses").delete().eq("id", id);
-    router.refresh();
+    await (await getSupabase())?.from("addresses").delete().eq("id", id);
+    onChange();
   }
 
   return (

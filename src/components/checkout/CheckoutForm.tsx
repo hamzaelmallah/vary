@@ -1,8 +1,7 @@
-"use client";
-
-import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { Image } from "@/components/ui/Image";
+import { useTranslations } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
+import { getSupabase } from "@/lib/supabase.js";
 import { usePrefs } from "@/components/layout/Preferences";
 import { Link } from "@/i18n/navigation";
 import { formatPrice, t as tr } from "@/lib/format";
@@ -89,9 +88,11 @@ export function CheckoutForm({ email: initialEmail, fullName: initialName, addre
     }
     setStatus("sending");
     setMessage(null);
+    // Signed-in shoppers send their session so the order is saved to their account.
+    const session = userId ? (await (await getSupabase())?.auth.getSession())?.data.session : null;
     const res = await fetch("/api/checkout", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}) },
       body: JSON.stringify({
         locale,
         region,

@@ -1,6 +1,4 @@
-"use client";
-
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/i18n";
 import { useEffect, useState } from "react";
 import { HeartIcon } from "@/components/brand/Icons";
 import { useWishlist } from "@/stores/wishlist";

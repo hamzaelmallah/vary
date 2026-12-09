@@ -1,7 +1,5 @@
-"use client";
-
 import { m, useMotionValue, useSpring } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/i18n";
 import { useEffect, useState } from "react";
 
 /**

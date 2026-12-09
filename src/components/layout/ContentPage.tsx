@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/types";
 
 /** Renders a page from src/content/pages.ts. In development, sections still marked TODO show a small badge. */
 export function ContentPage({ page, locale, faq = false, children }: { page: Page; locale: Locale; faq?: boolean; children?: React.ReactNode }) {
-  const dev = process.env.NODE_ENV === "development";
+  const dev = import.meta.env.DEV;
   return (
     <article className="pt-16">
       <header className="relative overflow-hidden border-b border-graphite">

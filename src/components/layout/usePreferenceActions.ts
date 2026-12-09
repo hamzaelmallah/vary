@@ -1,38 +1,35 @@
-"use client";
-
-import { useLocale } from "next-intl";
-import { useRouter as useNextRouter } from "next/navigation";
-import { useTransition } from "react";
-import { usePathname, useRouter } from "@/i18n/navigation";
-import { GATE_COOKIE, REGION_COOKIE } from "@/lib/regions";
+import { useLocation } from "react-router";
+import { useLocale } from "@/i18n";
+import { stripLocale, useRouter } from "@/i18n/navigation";
+import { GATE_COOKIE } from "@/lib/regions";
 import type { Locale, RegionCode } from "@/lib/types";
+import { setCookie, usePrefs } from "./Preferences";
 
-const YEAR = 60 * 60 * 24 * 365;
-export function setCookie(name: string, value: string) {
-  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${YEAR}; samesite=lax`;
-}
+export { setCookie };
 
-/** Change language and/or region, then re-render with the new prices and direction. */
+/** Change language and/or region. Language changes the URL (/en ↔ /ar); region switches prices instantly. */
 export function usePreferenceActions() {
   const router = useRouter();
-  const nextRouter = useNextRouter();
-  const pathname = usePathname();
-  const current = useLocale() as Locale;
-  const [pending, start] = useTransition();
+  const location = useLocation();
+  const current = useLocale();
+  const { setRegion } = usePrefs();
 
   function apply({ locale, region, passGate }: { locale?: Locale; region?: RegionCode; passGate?: boolean }) {
-    if (region) setCookie(REGION_COOKIE, region);
-    if (passGate) setCookie(GATE_COOKIE, "1");
-    if (locale) setCookie("NEXT_LOCALE", locale);
-    start(() => {
-      if (locale && locale !== current) {
-        const search = typeof window !== "undefined" ? window.location.search : "";
-        router.replace(`${pathname}${search}`, { locale });
-      } else {
-        nextRouter.refresh();
+    if (region) setRegion(region);
+    if (passGate) {
+      setCookie(GATE_COOKIE, "1");
+      document.documentElement.dataset.gate = "done";
+    }
+    if (locale) {
+      setCookie("vayro_locale", locale);
+      try {
+        localStorage.setItem("vayro_locale", locale);
+      } catch {
+        /* private mode */
       }
-    });
+      if (locale !== current) router.replace(`${stripLocale(location.pathname)}${location.search}`, { locale });
+    }
   }
 
-  return { apply, pending, locale: current };
+  return { apply, pending: false, locale: current };
 }

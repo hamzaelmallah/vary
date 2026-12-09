@@ -1,7 +1,5 @@
-"use client";
-
 import { m, useScroll, useTransform } from "framer-motion";
-import Image from "next/image";
+import { Image } from "@/components/ui/Image";
 import { useRef } from "react";
 
 function Tile({ src, caption, i }: { src: string; caption: string; i: number }) {

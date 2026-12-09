@@ -1,7 +1,5 @@
-"use client";
-
 import { AnimatePresence, m } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/i18n";
 import { useEffect, useState } from "react";
 import { BagIcon, CloseIcon, HeartIcon, MenuIcon, UserIcon } from "@/components/brand/Icons";
 import { VMark, Wordmark } from "@/components/brand/Logo";
@@ -9,6 +7,7 @@ import { lockScroll } from "@/components/motion/MotionRoot";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cartCount, useCart } from "@/stores/cart";
 import { useWishlist } from "@/stores/wishlist";
+import { useMounted } from "@/lib/store-data";
 import { usePrefs } from "./Preferences";
 import { PreferenceSwitcher } from "./PreferenceSwitcher";
 
@@ -28,12 +27,10 @@ export function Header() {
   const wishCount = useWishlist((s) => s.ids.length);
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   const count = mounted ? cartCount(items) : 0;
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- cart lives in localStorage, read after hydration
-    setMounted(true);
     const on = () => setScrolled(window.scrollY > 24);
     on();
     window.addEventListener("scroll", on, { passive: true });

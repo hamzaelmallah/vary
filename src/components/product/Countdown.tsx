@@ -1,8 +1,6 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useTranslations } from "@/i18n";
+import { useEffect } from "react";
+import { bumpClock, useSecondTicker } from "@/lib/store-data";
 
 function parts(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -15,23 +13,15 @@ function parts(ms: number) {
  */
 export function Countdown({ target, size = "md" }: { target: string; size?: "sm" | "md" | "lg" }) {
   const t = useTranslations("drops");
-  const router = useRouter();
   const end = new Date(target).getTime();
-  const [now, setNow] = useState(() => Date.now());
-
+  const now = useSecondTicker();
+  const done = now !== null && now >= end;
   useEffect(() => {
-    const id = setInterval(() => {
-      const n = Date.now();
-      setNow(n);
-      if (n >= end) {
-        clearInterval(id);
-        router.refresh();
-      }
-    }, 1000);
-    return () => clearInterval(id);
-  }, [end, router]);
+    if (done) bumpClock(); // flip the page to "live" right away
+  }, [done]);
 
-  const p = parts(end - now);
+  const p = parts(now === null ? 0 : end - now);
+  const show = (v: number) => (now === null ? "--" : String(v).padStart(2, "0"));
   const cells: [number, string][] = [
     [p.d, t("days")],
     [p.h, t("hours")],
@@ -40,12 +30,12 @@ export function Countdown({ target, size = "md" }: { target: string; size?: "sm"
   ];
   const num = size === "lg" ? "text-4xl sm:text-6xl" : size === "sm" ? "text-lg" : "text-2xl sm:text-3xl";
   return (
-    <div className="flex items-start gap-3 sm:gap-5" dir="ltr" role="timer" aria-label={`${p.d}d ${p.h}h ${p.m}m`}>
+    <div className="flex items-start gap-3 sm:gap-5" dir="ltr" role="timer" aria-label={now === null ? undefined : `${p.d}d ${p.h}h ${p.m}m`}>
       {cells.map(([v, label], i) => (
         <div key={label} className="flex items-start gap-3 sm:gap-5">
           <div className="text-center">
-            <div className={`font-display tabular-nums text-bone ${num}`} suppressHydrationWarning>
-              {String(v).padStart(2, "0")}
+            <div className={`font-display tabular-nums text-bone ${num}`}>
+              {show(v)}
             </div>
             <div className="mt-2 text-[10px] tracking-[0.3em] text-mute uppercase">{label}</div>
           </div>

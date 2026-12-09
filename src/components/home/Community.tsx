@@ -1,12 +1,26 @@
-import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { useEffect, useState } from "react";
+import { Image } from "@/components/ui/Image";
+import { useTranslations } from "@/i18n";
 import { Reveal } from "@/components/motion/Reveal";
-import { getCommunityTiles } from "@/lib/community";
+import { communityPlaceholders, type CommunityTile } from "@/config/community";
 import { site } from "@/lib/site";
 
-export async function Community() {
-  const t = await getTranslations("home");
-  const { tiles, live } = await getCommunityTiles();
+/** #VAYRO grid. Shows the owner's chosen tiles; if an Instagram token is set, swaps in the latest posts. */
+export function Community() {
+  const t = useTranslations("home");
+  const [tiles, setTiles] = useState<CommunityTile[]>(communityPlaceholders);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/instagram")
+      .then((r) => (r.ok ? (r.json() as Promise<{ tiles?: CommunityTile[] }>) : null))
+      .then((d) => {
+        if (alive && d?.tiles?.length) setTiles(d.tiles.slice(0, 8));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
   return (
     <section aria-labelledby="community" className="mx-auto max-w-[1600px] px-4 py-28 sm:px-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -27,7 +41,6 @@ export async function Community() {
                 src={tile.image}
                 alt={tile.alt}
                 fill
-                unoptimized={live}
                 sizes={i === 0 ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 640px) 25vw, 50vw"}
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
               />

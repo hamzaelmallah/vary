@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "@/i18n";
 import { Star } from "@/components/brand/Logo";
 import { ArrowIcon } from "@/components/brand/Icons";
 import { Countdown } from "@/components/product/Countdown";
@@ -7,9 +7,9 @@ import { formatDate, t as tr } from "@/lib/format";
 import { earlyAccessStart, type DropPhase } from "@/lib/stock";
 import type { Drop, Locale } from "@/lib/types";
 
-export async function NextDropBanner({ drop, phase, locale, accent }: { drop: Drop; phase: DropPhase; locale: Locale; accent: string }) {
-  const t = await getTranslations("home");
-  const td = await getTranslations("drops");
+export function NextDropBanner({ drop, phase, locale, accent }: { drop: Drop; phase: DropPhase; locale: Locale; accent: string }) {
+  const t = useTranslations("home");
+  const td = useTranslations("drops");
   const live = phase === "live";
   const target = phase === "upcoming" ? earlyAccessStart(drop) : drop.releaseAt;
   return (

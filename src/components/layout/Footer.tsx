@@ -1,18 +1,19 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { useLocale, useTranslations } from "@/i18n";
 import { VMark } from "@/components/brand/Logo";
 import { WhatsAppIcon } from "@/components/brand/Icons";
 import { SignupForm } from "@/components/forms/SignupForm";
 import { Link } from "@/i18n/navigation";
-import { getCatalog } from "@/lib/catalog";
+import { useCatalog } from "@/lib/store-data";
 import { t as tr } from "@/lib/format";
 import { site } from "@/lib/site";
-import type { Locale } from "@/lib/types";
+import { useNow } from "@/lib/store-data";
 import { PreferenceSwitcher } from "./PreferenceSwitcher";
 
-export async function Footer() {
-  const t = await getTranslations();
-  const locale = (await getLocale()) as Locale;
-  const { collections } = await getCatalog();
+export function Footer() {
+  const t = useTranslations();
+  const locale = useLocale();
+  const { collections } = useCatalog();
+  const year = new Date(useNow()).getFullYear();
   const shop = [
     ["/shop", t("nav.shop")],
     ["/drops", t("nav.drops")],
@@ -73,7 +74,7 @@ export async function Footer() {
         <div className="flex flex-wrap items-center gap-6 text-xs text-mute">
           <Link href="/privacy" className="hover:text-bone">{t("nav.privacy")}</Link>
           <Link href="/terms" className="hover:text-bone">{t("nav.terms")}</Link>
-          <span>{t("footer.rights", { year: new Date().getFullYear() })}</span>
+          <span>{t("footer.rights", { year })}</span>
         </div>
       </div>
     </footer>
