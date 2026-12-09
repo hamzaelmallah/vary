@@ -49,3 +49,16 @@ export const SearchIcon = ({ className }: P) => (
 export const StarIcon = ({ className, filled }: P & { filled?: boolean }) => (
   <svg viewBox="0 0 24 24" className={className} {...base} fill={filled ? "currentColor" : "none"}><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8L12 3.5Z" /></svg>
 );
+
+export const TruckIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="18" r="1.6" /><circle cx="17.5" cy="18" r="1.6" /></svg>
+);
+export const CashIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}><rect x="2.5" y="6" width="19" height="12" rx="1.5" /><circle cx="12" cy="12" r="2.8" /><path d="M6 9.5v5M18 9.5v5" /></svg>
+);
+export const ReturnIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}><path d="M4 11a8 8 0 1 1 2.3 5.7" /><path d="M3 5v6h6" /></svg>
+);
+export const TagIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}><path d="M3 11.5V4h7.5L21 14.5 14.5 21z" /><circle cx="7.5" cy="7.5" r="1.3" /></svg>
+);

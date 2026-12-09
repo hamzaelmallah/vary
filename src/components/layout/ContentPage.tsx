@@ -1,11 +1,13 @@
 import { SilverLines } from "@/components/brand/Logo";
 import type { ContentPage as Page } from "@/content/pages";
+import { useTranslations } from "@/i18n";
 import { t as tr } from "@/lib/format";
 import type { Locale } from "@/lib/types";
 
 /** Renders a page from src/content/pages.ts. In development, sections still marked TODO show a small badge. */
 export function ContentPage({ page, locale, faq = false, children }: { page: Page; locale: Locale; faq?: boolean; children?: React.ReactNode }) {
   const dev = import.meta.env.DEV;
+  const tc = useTranslations("common");
   return (
     <article className="pt-16">
       <header className="relative overflow-hidden border-b border-graphite">
@@ -13,6 +15,11 @@ export function ContentPage({ page, locale, faq = false, children }: { page: Pag
         <div className="relative mx-auto max-w-4xl px-4 py-20 sm:px-8 sm:py-28">
           <h1 className="display text-silver text-3xl sm:text-5xl">{tr(page.title, locale)}</h1>
           <p className="mt-6 max-w-2xl text-lg text-bone/80">{tr(page.intro, locale)}</p>
+          {page.template && (
+            <p role="note" className="mt-8 max-w-2xl border border-dashed border-[#ffb74d]/70 p-4 text-sm text-[#ffb74d]">
+              {tc("templateNotice")}
+            </p>
+          )}
         </div>
       </header>
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-8">

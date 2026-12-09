@@ -13,6 +13,8 @@ interface Props {
   cta: string;
   ctaHref: string;
   secondary: string;
+  /** One line of reassurance under the buttons: delivery, payment, returns. */
+  proof: string;
   scroll: string;
   video: string | null;
   poster: string;
@@ -98,6 +100,7 @@ export function Hero(p: Props) {
             </Link>
           </div>
         </div>
+        <p className="mt-8 text-xs leading-relaxed tracking-[0.15em] text-mute uppercase">{p.proof}</p>
       </m.div>
 
       <div className="absolute bottom-6 start-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 lg:flex rtl:translate-x-1/2" aria-hidden="true">

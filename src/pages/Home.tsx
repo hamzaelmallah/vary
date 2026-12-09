@@ -1,12 +1,16 @@
 import { ArrowIcon } from "@/components/brand/Icons";
+import { ClosingCta } from "@/components/home/ClosingCta";
 import { CollectionsScroller } from "@/components/home/CollectionsScroller";
 import { Community } from "@/components/home/Community";
 import { EarlyAccess } from "@/components/home/EarlyAccess";
 import { FabricCloseups } from "@/components/home/FabricCloseups";
 import { FeatureStrip } from "@/components/home/FeatureStrip";
 import { Hero } from "@/components/home/Hero";
+import { HomeFaq } from "@/components/home/HomeFaq";
+import { HowDrops } from "@/components/home/HowDrops";
 import { Manifesto } from "@/components/home/Manifesto";
 import { NextDropBanner } from "@/components/home/NextDropBanner";
+import { TrustRow } from "@/components/home/TrustRow";
 import { StoreNotice } from "@/components/layout/StoreNotice";
 import { SplitText } from "@/components/motion/SplitText";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -17,6 +21,7 @@ import { Seo } from "@/lib/head";
 import { absoluteUrl, site } from "@/lib/site";
 import { dropPhase } from "@/lib/stock";
 import { useCatalog, useNow } from "@/lib/store-data";
+import { pages } from "@/content/pages";
 
 export default function HomePage() {
   const t = useTranslations("home");
@@ -34,6 +39,8 @@ export default function HomePage() {
   const nextAccent = next ? (catalog.collections.find((c) => c.slug === next.d.collection)?.accent ?? "#C9CBD1") : "#C9CBD1";
 
   const featured = catalog.products.filter((p) => p.featured).slice(0, 8);
+  // Pieces in the next drop's edition, for the "numbered edition" promise. Falls back to the whole catalogue.
+  const dropPieces = (next ? catalog.products.filter((p) => p.dropSlug === next.d.slug) : catalog.products).reduce((n, p) => n + (p.editionSize ?? 0), 0);
   const panels = catalog.collections.map((c) => ({
     slug: c.slug,
     name: tr(c.name, locale),
@@ -70,6 +77,15 @@ export default function HomePage() {
             inLanguage: locale,
             potentialAction: { "@type": "SearchAction", target: absoluteUrl(`/${locale}/shop?q={query}`), "query-input": "required name=query" },
           },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: pages.faq.sections.slice(0, 5).map((s) => ({
+              "@type": "Question",
+              name: tr(s.heading, locale),
+              acceptedAnswer: { "@type": "Answer", text: s.body.map((b) => tr(b, locale)).join(" ") },
+            })),
+          },
         ]}
       />
       <Hero
@@ -79,6 +95,7 @@ export default function HomePage() {
         cta={t("heroCta")}
         ctaHref={next ? `/drops/${next.d.slug}` : "/shop"}
         secondary={t("heroSecondary")}
+        proof={t("heroProof")}
         scroll={t("scroll")}
         video={site.heroVideo}
         poster={site.heroPoster}
@@ -91,6 +108,8 @@ export default function HomePage() {
       {next && <NextDropBanner drop={next.d} phase={next.phase} locale={locale} accent={nextAccent} />}
 
       <CollectionsScroller panels={panels} eyebrow={t("collections")} title={t("collectionsTitle")} cta={t("exploreCollection")} rtl={locale === "ar"} />
+
+      <HowDrops nextHref={next ? `/drops/${next.d.slug}` : "/drops"} />
 
       <FeatureStrip />
 
@@ -123,7 +142,13 @@ export default function HomePage() {
         ]}
       />
 
+      <TrustRow pieces={dropPieces} />
+
+      <ClosingCta />
+
       <Manifesto eyebrow={t("manifestoEyebrow")} text={t("manifesto")} />
+
+      <HomeFaq />
 
       <Community />
 

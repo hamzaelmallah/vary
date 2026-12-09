@@ -6,7 +6,7 @@ import { submitForm, type SubmitState } from "@/lib/forms";
 import { isEmail, isPhone } from "@/lib/validate";
 
 /** Early-access / newsletter signup by email or WhatsApp. Saved through the join_newsletter database function. */
-export function SignupForm({ source, compact = false }: { source: string; compact?: boolean }) {
+export function SignupForm({ source, compact = false, cta }: { source: string; compact?: boolean; cta?: string }) {
   const t = useTranslations("home");
   const tc = useTranslations("common");
   const { locale, region } = usePrefs();
@@ -74,7 +74,7 @@ export function SignupForm({ source, compact = false }: { source: string; compac
           dir="ltr"
         />
         <button type="submit" disabled={state === "sending"} className="shrink-0 ps-4 text-xs tracking-[0.3em] text-bone uppercase hover:text-silver disabled:opacity-50">
-          {state === "sending" ? "…" : t("earlyCta")}
+          {state === "sending" ? "…" : (cta ?? t("earlyCta"))}
         </button>
       </div>
       <Trap id={`${id}-trap`} value={trap} onChange={setTrap} />

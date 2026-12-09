@@ -5,6 +5,11 @@
 /en/admin/*  /en/admin  200
 /ar/admin/*  /ar/admin  200
 
+# Friendly aliases people type or link to.
+/en/about  /en/story  301
+/ar/about  /ar/story  301
+/about     /en/story  302
+
 # Old addresses from the previous site
 /en/shop/  /en/shop  301
 /ar/shop/  /ar/shop  301

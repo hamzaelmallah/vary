@@ -6,6 +6,7 @@ import { Star } from "@/components/brand/Logo";
 import { usePrefersReducedMotion } from "@/components/motion/useReducedMotion";
 import { Link } from "@/i18n/navigation";
 import { accentText } from "@/lib/format";
+import { useMounted } from "@/lib/store-data";
 
 export interface CollectionPanel {
   slug: string;
@@ -25,6 +26,10 @@ export interface CollectionPanel {
 export function CollectionsScroller({ panels, eyebrow, title, cta, rtl }: { panels: CollectionPanel[]; eyebrow: string; title: string; cta: string; rtl: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
+  const mounted = useMounted();
+  // Pinned horizontal scroll costs four screens of scrolling, which is a lot on a phone.
+  // Phones get a swipeable row instead; it is shorter and the gesture is the familiar one.
+  const small = mounted && typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
   const n = panels.length;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const shift = ((n - 1) / n) * 100;
@@ -67,11 +72,21 @@ export function CollectionsScroller({ panels, eyebrow, title, cta, rtl }: { pane
     </div>
   );
 
-  if (reduced) {
+  if (reduced || small) {
     return (
       <section id="collections" className="bg-charcoal">
         {header}
-        <div className="space-y-24 py-16">{panels.map(panel)}</div>
+        {small && !reduced ? (
+          <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto py-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-lenis-prevent>
+            {panels.map((p, i) => (
+              <div key={p.slug} className="w-[88vw] shrink-0 snap-center" style={{ backgroundColor: p.tint }}>
+                <div className="px-1 py-8">{panel(p, i)}</div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-24 py-16">{panels.map(panel)}</div>
+        )}
       </section>
     );
   }
