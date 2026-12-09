@@ -46,3 +46,75 @@ Also fixed in this step: the product price on the product page briefly showed EG
 
 - **Referrals**: membership is free, so there is nothing obvious to reward. Decide what a referral earns (earlier access? a discount code? a free gift at 3 friends?) and it can be built in a day.
 - **Automatic waitlist emails**: sign-ups are saved and shown in Admin → Inbox → Waitlist with a CSV download; sending them is manual for now.
+
+---
+
+## Step 5 — Copy and pages
+
+- **Home page** gained the sections a first-time visitor needs: a reassurance line under the hero (free delivery over EGP 5,000 · cash on delivery · 14-day returns), **"Four steps, one drop"** explaining the drop model, **"What you get, every order"** (delivery speed, cash on delivery, returns, numbered editions), an **FAQ preview**, and a call to action in the middle of the page as well as at the end.
+- **All copy rewritten** in English and Arabic: hero, features, fabric captions, the story, FAQ (now 8 questions including sizing, delivery and exchanges), shipping, privacy and terms.
+- **Privacy, Terms and Shipping & Returns** now show a visible notice telling visitors the wording is a template, until you replace it and remove `template: true` in `src/content/pages.ts`.
+- `/about` now takes people to the story page.
+- **Collections on phones** are a swipeable row instead of four screens of pinned scrolling. The mobile home page went from 15,600 to 13,200 pixels tall.
+
+### Guesses (please check)
+
+- Shipping rates and times in the Shipping page (EGP 80 Cairo/Giza/Qalyubia, EGP 120 elsewhere, free over EGP 5,000, USD 15 to the USA free over USD 200) are carried over from the original site. Confirm them with your courier.
+- "Exchanges are free once per order inside Egypt" is a policy I wrote for you. Change it if that is not what you want to promise.
+- The story page describes a 6 a.m. run club and a garage gym in Maadi. It is written in your brand's voice but it is **not your real story** — replace it.
+
+### Deliberately left out
+
+I drafted a social-proof band with "1,400+ on the drop list", "Drop 01 sold out in 36 hours" and "4.8 / 5 average rating", then removed it. Those numbers would have been invented, and a real store cannot show invented numbers. The section now states only facts that are true from your own catalogue and from real, verified reviews. Once you have real figures, they belong there.
+
+---
+
+## Step 6 — Quality
+
+| Check | Result |
+| --- | --- |
+| Lighthouse, mobile, home page | Performance **98**, Accessibility **100**, Best practices **100**, SEO **100** |
+| Lighthouse, mobile, shop page | 99 / 100 / 100 / 100 |
+| Lighthouse, mobile, product page | 99 / 100 / 100 / 100 |
+| Console errors | None on 17 pages, in both languages |
+| Horizontal scrolling at 320–390 px | None, English or Arabic |
+| Database security tests | 42 pass (forms, spam limits, orders, stock, admin rules, reviews) |
+| Lint, types, build | Clean |
+
+Fixed during this pass:
+
+- The "Four steps" list put `<div>`s inside an `<ol>`, which screen readers read wrongly.
+- The cart button's spoken label ("Cart is empty") did not match its visible "0".
+- Product cards had a label saying only "View Storm Hoodie", hiding the price from screen readers; they now read the whole card.
+
+---
+
+## Scores: before and after
+
+| Area | Before | After | What changed |
+| --- | --- | --- | --- |
+| Design & branding | 7 | 9 | Written brand guide, design tokens, logo files, app icons and share images; emptier sections filled |
+| Copywriting & messaging | 5 | 8 | Every page rewritten in both languages; benefits, drop explanation, FAQ and repeated CTAs added; legal pages marked as templates |
+| Features & creativity | 6 | 9 | Fit Finder, moderated reviews with fit feedback, delivery estimates, add-to-calendar, search, sticky mobile cart |
+| Mobile experience | 7 | 9 | Sticky add-to-cart, swipeable collections, shorter page, delivery box, no horizontal scrolling |
+| Speed & performance | 6 | 9.5 | Prerendered pages on Cloudflare Pages: mobile Lighthouse 84–87 → 98–99 |
+| SEO & sharing | 7 | 9.5 | Organization, Product, BreadcrumbList, Event and FAQPage structured data; sitemap with hreflang; designed share images; canonical no longer depends on a variable |
+| Accessibility | 9 | 10 | Lighthouse 100 on every page tested, after three real fixes |
+| Security & Supabase | 7 | 9.5 | Content-Security-Policy and other headers, spam limits on every public form, honeypots, database-level length and value checks, column-level permissions, reviews locked down |
+
+Average: **6.75 → 9.2**.
+
+The remaining points are not code. They are the real photos, the real story, and the legal review — all on your checklist.
+
+---
+
+## Ideas for later
+
+1. **Referrals** — invite a friend, both get early access. Needs you to decide the reward.
+2. **Automatic drop and restock emails** — sign-ups are collected now, but sending is manual.
+3. **Bundles** ("complete the look" at a lower price together).
+4. **Order tracking** with the courier's tracking number.
+5. **Abandoned-cart reminder** on WhatsApp.
+6. **Gift cards** for Eid and New Year.
+7. **A size-exchange flow** in the account, instead of a WhatsApp message.
+8. **Arabic admin area** — it is English only today.

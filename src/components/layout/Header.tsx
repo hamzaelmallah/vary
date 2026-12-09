@@ -119,7 +119,7 @@ export function Header() {
               type="button"
               onClick={() => setCartOpen(true)}
               className="relative flex items-center gap-2 p-2 text-bone/85 hover:text-bone"
-              aria-label={`${t("common.cart")} — ${t("cart.count", { count })}`}
+              aria-label={`${count} — ${t("common.cart")}: ${t("cart.count", { count })}`}
             >
               <BagIcon className="h-5 w-5" />
               <span className="min-w-4 text-xs tabular-nums" aria-hidden="true">{count}</span>

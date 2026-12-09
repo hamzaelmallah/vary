@@ -30,7 +30,8 @@ export function ProductCard({
   const sizeList = sizesOf(p);
   return (
     <article className="group relative" data-cursor="product">
-      <Link href={`/product/${p.slug}`} className="block" aria-label={t("viewProduct", { name })}>
+      {/* No aria-label: the link’s own text (name, colour, price) is the better label. */}
+      <Link href={`/product/${p.slug}`} className="block">
         <div className={`relative aspect-[4/5] overflow-hidden bg-charcoal ${soldOut ? "grayscale" : ""}`}>
           <Image
             src={p.images.front}
