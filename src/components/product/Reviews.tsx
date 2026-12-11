@@ -4,6 +4,7 @@ import { usePrefs } from "@/components/layout/Preferences";
 import { useLocale, useTranslations } from "@/i18n";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
+import { tryRead } from "@/lib/net";
 import { getSupabase } from "@/lib/supabase.js";
 import type { Product, Size } from "@/lib/types";
 
@@ -37,17 +38,21 @@ export function Reviews({ product, sizes }: { product: Product; sizes: Size[] })
   const [writing, setWriting] = useState(false);
 
   const load = useCallback(async () => {
-    const db = await getSupabase();
-    if (!db) return setReviews([]);
-    const { data, error } = await db
-      .from("reviews")
-      .select("id, author_name, rating, fit, size, title, body, verified, created_at")
-      .eq("product_id", product.id)
-      .eq("status", "approved")
-      .order("created_at", { ascending: false })
-      .limit(50);
-    if (error) return setFailed(true);
-    setReviews((data as Review[]) ?? []);
+    const read = await tryRead(async () => {
+      const db = await getSupabase();
+      if (!db) return [] as Review[];
+      const { data, error } = await db
+        .from("reviews")
+        .select("id, author_name, rating, fit, size, title, body, verified, created_at")
+        .eq("product_id", product.id)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw new Error(error.message);
+      return (data as Review[]) ?? [];
+    });
+    if (read.failed) return setFailed(true);
+    setReviews(read.data);
   }, [product.id]);
 
   useEffect(() => {

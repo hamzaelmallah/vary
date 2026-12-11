@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { tryRead } from "@/lib/net";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadCatalog } from "@/lib/catalog";
 import { getSupabase } from "@/lib/supabase.js";
@@ -21,7 +22,9 @@ export function useAdminData<T>(fn: (c: SupabaseClient) => Promise<T>) {
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     try {
-      setData(await fn(await db()));
+      const read = await tryRead(async () => fn(await db()));
+      if (read.failed) throw new Error("Couldn't reach the database. Check your connection and try again.");
+      setData(read.data);
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

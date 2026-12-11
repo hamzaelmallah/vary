@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { tryRead } from "@/lib/net";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase.js";
 import { loadCatalog } from "./catalog";
 import type { Catalog } from "./types";
@@ -18,9 +19,8 @@ export function CatalogProvider({ initial, children }: { initial: Catalog; child
     if (!supabaseConfigured) return;
     let alive = true;
     const run = async () => {
-      const client = await getSupabase();
-      const fresh = await loadCatalog(client);
-      if (alive && fresh.source === "supabase") setCatalog(fresh);
+      const read = await tryRead(async () => loadCatalog(await getSupabase()));
+      if (alive && !read.failed && read.data.source === "supabase") setCatalog(read.data);
     };
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 600));
     idle(() => void run());

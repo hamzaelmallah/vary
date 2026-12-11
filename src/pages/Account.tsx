@@ -11,6 +11,7 @@ import { formatDate, formatPrice } from "@/lib/format";
 import { Seo } from "@/lib/head";
 import type { OrderRecord } from "@/lib/orders-shared";
 import { useCatalog } from "@/lib/store-data";
+import { tryRead } from "@/lib/net";
 import { getSupabase } from "@/lib/supabase.js";
 
 type OrderRow = Pick<OrderRecord, "id" | "order_number" | "created_at" | "status" | "total" | "currency" | "public_token">;
@@ -44,16 +45,20 @@ function Dashboard() {
   const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
-    const db = await getSupabase();
-    if (!db || !userId) return;
-    const [profile, addresses, orders] = await Promise.all([
-      db.from("profiles").select("full_name, phone, early_access").eq("id", userId).maybeSingle(),
-      db.from("addresses").select("*").order("created_at"),
-      db.from("orders").select("id, order_number, created_at, status, total, currency, public_token").order("created_at", { ascending: false }).limit(50),
-    ]);
-    if (profile.error || addresses.error || orders.error) return setFailed(true);
+    const read = await tryRead(async () => {
+      const db = await getSupabase();
+      if (!db || !userId) return null;
+      const [profile, addresses, orders] = await Promise.all([
+        db.from("profiles").select("full_name, phone, early_access").eq("id", userId).maybeSingle(),
+        db.from("addresses").select("*").order("created_at"),
+        db.from("orders").select("id, order_number, created_at, status, total, currency, public_token").order("created_at", { ascending: false }).limit(50),
+      ]);
+      if (profile.error || addresses.error || orders.error) throw new Error(profile.error?.message ?? addresses.error?.message ?? orders.error?.message);
+      return { profile: profile.data, addresses: (addresses.data as SavedAddress[]) ?? [], orders: (orders.data as OrderRow[]) ?? [] } satisfies AccountData;
+    });
+    if (read.failed) return setFailed(true);
     setFailed(false);
-    setData({ profile: profile.data, addresses: (addresses.data as SavedAddress[]) ?? [], orders: (orders.data as OrderRow[]) ?? [] });
+    if (read.data) setData(read.data);
   }, [userId]);
 
   useEffect(() => {

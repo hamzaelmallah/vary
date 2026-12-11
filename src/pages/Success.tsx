@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { formatPrice } from "@/lib/format";
 import { Seo } from "@/lib/head";
 import type { OrderRecord } from "@/lib/orders-shared";
+import { tryRead } from "@/lib/net";
 import { getSupabase } from "@/lib/supabase.js";
 
 /** Order confirmation. Reads the order through get_order_public (needs the secret token from the link). */
@@ -21,10 +22,16 @@ export default function SuccessPage() {
   const [order, setOrder] = useState<OrderRecord | null | undefined>(undefined);
 
   const load = useCallback(async () => {
-    const db = await getSupabase();
-    if (!db || !number || !/^[0-9a-f-]{36}$/i.test(token)) return setOrder(null);
-    const { data } = await db.rpc("get_order_public", { p_number: number, p_token: token });
-    setOrder((data as OrderRecord | null) ?? null);
+    const read = await tryRead(async () => {
+      const db = await getSupabase();
+      if (!db || !number || !/^[0-9a-f-]{36}$/i.test(token)) return null;
+      const { data, error } = await db.rpc("get_order_public", { p_number: number, p_token: token });
+      if (error) throw new Error(error.message);
+      return (data as OrderRecord | null) ?? null;
+    });
+    // A failed read shows the "we couldn't find that order" page, which offers help:
+    // never an endless spinner after someone has just paid.
+    setOrder(read.failed ? null : read.data);
   }, [number, token]);
 
   useEffect(() => {

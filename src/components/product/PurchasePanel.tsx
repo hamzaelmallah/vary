@@ -34,16 +34,20 @@ export function PurchasePanel({ product: p, sizes, state }: { product: Product; 
   const [added, setAdded] = useState(false);
   const cta = useRef<HTMLDivElement>(null);
   const sizePicker = useRef<HTMLFieldSetElement>(null);
-  const [ctaVisible, setCtaVisible] = useState(true);
+  const [scrolledPast, setScrolledPast] = useState(false);
   const [footerVisible, setFooterVisible] = useState(false);
 
-  // Phones: when the main "Add to bag" button is off screen, a slim bar keeps it one tap away.
+  // Phones: once you scroll PAST the main "Add to cart" button, a slim bar keeps it one tap away.
+  // It must not appear before you reach that button, or it covers the product while you read it.
   useEffect(() => {
     const el = cta.current;
     const footer = document.querySelector("footer");
     if (!el || !("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) (e.target === el ? setCtaVisible : setFooterVisible)(e.isIntersecting);
+      for (const e of entries) {
+        if (e.target === el) setScrolledPast(!e.isIntersecting && e.boundingClientRect.top < 0);
+        else setFooterVisible(e.isIntersecting);
+      }
     });
     io.observe(el);
     if (footer) io.observe(footer);
@@ -181,10 +185,10 @@ export function PurchasePanel({ product: p, sizes, state }: { product: Product; 
       {!notReleased && !soldOut && !(size && qty === 0) && (
         <div
           className={`fixed inset-x-0 bottom-0 z-40 flex items-center gap-4 border-t border-graphite bg-ink/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md transition-transform duration-300 lg:hidden ${
-            !ctaVisible && !footerVisible ? "translate-y-0" : "pointer-events-none translate-y-full"
+            scrolledPast && !footerVisible ? "translate-y-0" : "pointer-events-none translate-y-full"
           }`}
-          aria-hidden={ctaVisible || footerVisible}
-          inert={ctaVisible || footerVisible}
+          aria-hidden={!scrolledPast || footerVisible}
+          inert={!scrolledPast || footerVisible}
         >
           <div className="min-w-0 flex-1 text-sm">
             <p className="truncate">{oneSize ? tr(p.name, locale) : t("stickySize", { size: size ?? "—" })}</p>
