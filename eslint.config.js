@@ -16,7 +16,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["scripts/**", "vite.config.ts", "data/**"],
+    files: ["scripts/**", "vite.config.ts", "data/**", "supabase/tests/**"],
     languageOptions: { globals: { ...globals.node } },
   },
   {
