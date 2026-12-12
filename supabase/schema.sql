@@ -264,7 +264,7 @@ create table public.rate_limits (
 );
 
 -- ---------- updated_at ----------
-create or replace function public.touch_updated_at() returns trigger language plpgsql as $$
+create or replace function public.touch_updated_at() returns trigger language plpgsql set search_path = public as $$
 begin new.updated_at = now(); return new; end; $$;
 create trigger products_touch before update on public.products for each row execute function public.touch_updated_at();
 create trigger orders_touch before update on public.orders for each row execute function public.touch_updated_at();
@@ -341,8 +341,10 @@ $$;
 
 revoke all on function public.create_order(jsonb, jsonb) from public, anon, authenticated;
 grant execute on function public.create_order(jsonb, jsonb) to service_role;
-revoke all on function public.release_order_stock(uuid) from public, anon;
-grant execute on function public.release_order_stock(uuid) to authenticated, service_role;
+-- Only the server puts stock back (from the payment webhooks). set_order_status()
+-- calls it internally as its definer, so signed-in admins do not need it directly.
+revoke all on function public.release_order_stock(uuid) from public, anon, authenticated;
+grant execute on function public.release_order_stock(uuid) to service_role;
 
 -- ============================================================================
 -- Public form functions (called from the website with the anon key).
@@ -368,7 +370,7 @@ $$;
 
 -- The visitor's IP address as Supabase received it, hashed (we never store the raw IP).
 create or replace function public.client_key() returns text
-language sql stable as $$
+language sql stable set search_path = public as $$
   select md5(coalesce(
     current_setting('request.headers', true)::json ->> 'cf-connecting-ip',
     nullif(split_part(coalesce(current_setting('request.headers', true)::json ->> 'x-forwarded-for', ''), ',', 1), ''),
@@ -463,7 +465,17 @@ begin
     verified = excluded.verified, status = 'pending', created_at = now();
 end;
 $$;
+revoke all on function public.submit_review(uuid, int, text, text, text, text) from public, anon;
 grant execute on function public.submit_review(uuid, int, text, text, text, text) to authenticated;
+
+-- A trigger function: Postgres runs it on insert into auth.users. Nobody should be
+-- able to call it over the API.
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+
+-- public.is_admin() stays callable by anon and authenticated ON PURPOSE: the Row
+-- Level Security policies below call it on every read, as the visitor's own role.
+-- Revoking it would break reading the shop. It returns false for anyone who is not
+-- an admin and reveals nothing else.
 
 revoke all on function public.hit_rate_limit_for(text, int, int) from public, anon, authenticated;
 grant execute on function public.hit_rate_limit_for(text, int, int) to service_role;
