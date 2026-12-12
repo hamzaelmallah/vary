@@ -59,7 +59,9 @@ The site runs **right away with no keys**: you see the sample catalogue, and che
 | `npm run dev` | Runs the site locally with live reload |
 | `npm run build` | Builds the real site into `dist` |
 | `npm run preview` | Builds, then runs it exactly as Cloudflare will, with the `/functions` code |
-| `npm run check` | Lint + type check + build. Run this before every deploy |
+| `npm run check` | Lint + types + translations + database tests + build. Run before every deploy |
+| `npm run test:db` | 42 tests that run `supabase/schema.sql` in a real Postgres and try to break its security rules |
+| `npm run test:i18n` | Fails if the code uses a translation key that English or Arabic is missing |
 | `npm run seed:sql` | Rebuilds `supabase/seed.sql` after you edit `data/products.ts` |
 | `npm run images:crop` | Re-cuts product photos from the reference boards in `public/brand/` |
 
@@ -100,6 +102,13 @@ Full click-by-click steps are in [DEPLOY.md](DEPLOY.md), step 2. In short:
 - **Photos:** upload them in `/admin/products` (they are resized in the browser and stored in Supabase), or replace the files in `public/products/<product-slug>/`. Portrait photos of about 1200×1500 px on a plain background work best. The current sample photos are low-resolution crops from your reference boards — replace them before launch.
 
 ---
+
+## Tests
+
+`npm run check` runs everything, and GitHub Actions runs the same checks on every push (`.github/workflows/check.yml`). A red tick there means the live site is about to break, because Cloudflare builds from the same branch.
+
+- `supabase/tests/` runs your real `schema.sql` inside an in-memory Postgres and then *attacks* it: anonymous inserts, writing someone else's review, approving your own review, reading another customer's order, overselling stock, spam floods. 42 tests. If you change `schema.sql`, run them.
+- `scripts/check-i18n.mjs` catches a missing translation before a customer sees a raw key like `product.addToCart` on the Arabic site.
 
 ## Where things live
 

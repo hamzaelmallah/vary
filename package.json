@@ -10,9 +10,11 @@
     "preview": "npm run build && wrangler pages dev dist --compatibility-date=2026-12-01 --env-file .env.local",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p functions/tsconfig.json",
-    "check": "npm run lint && npm run typecheck && npm run build",
+    "check": "npm run lint && npm run typecheck && npm run test:i18n && npm run test:db && npm run build",
     "seed:sql": "node scripts/generate-seed.ts",
-    "images:crop": "python3 scripts/crop-reference-images.py"
+    "images:crop": "python3 scripts/crop-reference-images.py",
+    "test:db": "node supabase/tests/orders.test.mjs && node supabase/tests/security.test.mjs && node supabase/tests/reviews.test.mjs",
+    "test:i18n": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261207.1",
+    "@electric-sql/pglite": "^0.6.3",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^20",

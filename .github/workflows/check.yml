@@ -1,0 +1,49 @@
+# Runs on every push and pull request. If this fails, don't deploy:
+# Cloudflare builds from the same branch, so a red tick here means the live
+# site is about to break (or already has).
+name: Check
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Translations (every key exists in English and Arabic)
+        run: npm run test:i18n
+
+      - name: Database rules (42 tests against the real schema.sql)
+        run: npm run test:db
+
+      - name: Build
+        run: npm run build
+
+      - name: No secrets in the build output
+        run: |
+          # The anon key is meant to be public; a service_role key never is.
+          if grep -rIl --exclude-dir=.vite "service_role\|SUPABASE_SERVICE_ROLE\|sk_live_\|sk_test_\|whsec_" dist/ 2>/dev/null | grep -q .; then
+            echo "::error::A secret-looking value reached the build output."
+            exit 1
+          fi
+          echo "Build output is clean."
