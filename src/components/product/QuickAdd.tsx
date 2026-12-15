@@ -44,8 +44,7 @@ export function QuickAdd({ product: p }: { product: Product }) {
         <PlusIcon className="h-4 w-4" />
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title={t("quickAddTitle")}>
-        <p className="label">{t("quickAddTitle")}</p>
-        <p className="mt-3 text-base">{tr(p.name, locale)}</p>
+        <p className="text-base">{tr(p.name, locale)}</p>
         <Price prices={p.prices} className="mt-1 block text-sm text-mute tabular-nums" />
         <div className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {sizes.map((s) => {

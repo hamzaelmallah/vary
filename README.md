@@ -99,6 +99,10 @@ Full click-by-click steps are in [DEPLOY.md](DEPLOY.md), step 2. In short:
 - **Paymob (Egypt):** test mode first. Copy the secret key, public key, HMAC secret and card integration ID into `.env.local`, and set the integration's *Transaction processed callback* to `https://YOUR-SITE/api/webhooks/paymob`. Cash on delivery works without Paymob.
 - **Stripe (USA):** test mode first. `STRIPE_SECRET_KEY` plus a webhook to `https://YOUR-SITE/api/webhooks/stripe` for the `checkout.session.*` events → `STRIPE_WEBHOOK_SECRET`.
 - **Resend (emails):** verify a domain, create an API key, set `RESEND_FROM_EMAIL` and `CONTACT_TO_EMAIL`. Without it the site still works; contact messages are still saved in Supabase and shown in Admin → Inbox.
+- **Paymob wallets and installments (optional):** if Paymob gives you a mobile-wallet or valU / installments integration, put its id in `PAYMOB_EXTRA_INTEGRATION_IDS` (comma-separated) and set `VITE_PAYMOB_WALLETS=1`. They then appear on the same Paymob payment page.
+- **Scheduled jobs:** drop, back-in-stock, shipped, bag-reminder and review-request emails, plus releasing stock from unpaid card orders, run from `functions/api/cron.ts` every 15 minutes via `.github/workflows/cron.yml`. Set `CRON_SECRET` in Cloudflare and `CRON_SECRET` + `SITE_URL` in GitHub Actions secrets (DEPLOY.md, step 5b).
+- **Promo codes:** create them in `/admin/promos` (percent off, amount off, or free delivery; optional minimum, dates and use limit). The server re-checks every code at checkout.
+- **Shop statistics:** `/admin` shows the last 30 days: visitors, product views, add-to-carts, checkouts and orders, the most viewed pieces and where visitors came from. No cookies. Add `?utm_source=instagram` (or tiktok…) to links you post to see which works. For page-level traffic too, turn on Cloudflare Web Analytics for the Pages project (the security headers already allow it).
 - **Photos:** upload them in `/admin/products` (they are resized in the browser and stored in Supabase), or replace the files in `public/products/<product-slug>/`. Portrait photos of about 1200×1500 px on a plain background work best. The current sample photos are low-resolution crops from your reference boards — replace them before launch.
 
 ---
@@ -107,7 +111,7 @@ Full click-by-click steps are in [DEPLOY.md](DEPLOY.md), step 2. In short:
 
 `npm run check` runs everything, and GitHub Actions runs the same checks on every push (`.github/workflows/check.yml`). A red tick there means the live site is about to break, because Cloudflare builds from the same branch.
 
-- `supabase/tests/` runs your real `schema.sql` inside an in-memory Postgres and then *attacks* it: anonymous inserts, writing someone else's review, approving your own review, reading another customer's order, overselling stock, spam floods. 42 tests. If you change `schema.sql`, run them.
+- `supabase/tests/` runs your real `schema.sql` inside an in-memory Postgres and then *attacks* it: anonymous inserts, writing someone else's review, approving your own review, reading another customer's order, overselling stock, spam floods, plus promo codes, saved bags, order tracking, shop statistics and expiring card orders, and a check that `supabase/migrations/` applies cleanly to an older database. If you change `schema.sql`, run them.
 - `scripts/check-i18n.mjs` catches a missing translation before a customer sees a raw key like `product.addToCart` on the Arabic site.
 
 ## Where things live
@@ -115,7 +119,8 @@ Full click-by-click steps are in [DEPLOY.md](DEPLOY.md), step 2. In short:
 | What | Where |
 | --- | --- |
 | Product sample data | `data/products.ts` (then `npm run seed:sql`) |
-| Database tables, security rules and functions | `supabase/schema.sql` |
+| Database tables, security rules and functions | `supabase/schema.sql` (fresh setup); `supabase/migrations/` (updates for an existing database) |
+| Scheduled jobs and the emails they send | `functions/api/cron.ts`, `functions/_lib/email.ts` |
 | All website text (EN / AR) | `src/i18n/messages/en.json`, `…/ar.json` |
 | Story, FAQ, shipping, privacy, terms | `src/content/pages.ts` |
 | Regions, currencies, shipping rates, delivery times | `src/lib/regions.ts` |

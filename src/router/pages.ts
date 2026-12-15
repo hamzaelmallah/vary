@@ -26,6 +26,8 @@ export const pageLoaders = {
   contact: () => import("@/pages/Contact"),
   privacy: () => import("@/pages/Privacy"),
   terms: () => import("@/pages/Terms"),
+  track: () => import("@/pages/Track"),
+  unsubscribe: () => import("@/pages/Unsubscribe"),
   admin: () => import("@/pages/admin/Admin"),
   notFound: () => import("@/pages/NotFound"),
 } satisfies Record<string, () => Promise<{ default: ComponentType }>>;
@@ -62,6 +64,8 @@ export const ROUTES: RouteDef[] = [
   { path: "contact", page: "contact", static: true },
   { path: "privacy", page: "privacy", static: true },
   { path: "terms", page: "terms", static: true },
+  { path: "track", page: "track", static: true },
+  { path: "unsubscribe", page: "unsubscribe", noindex: true },
   { path: "admin/*", page: "admin", noindex: true },
 ];
 

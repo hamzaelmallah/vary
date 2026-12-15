@@ -44,6 +44,12 @@ export function ShopFilters({ o }: { o: FilterOptions }) {
     });
 
   const max = Number(params.get("max") ?? o.maxPrice);
+  // How many filters are on, shown on the phone "Filters" button.
+  const activeCount =
+    (["category", "size", "colour"] as const).reduce((n, k) => n + list(k).length, 0) +
+    (params.get("collection") ? 1 : 0) +
+    (params.get("max") ? 1 : 0) +
+    (params.get("stock") === "1" ? 1 : 0);
   const chip = (on: boolean) =>
     `border px-3 py-2 text-xs transition-colors ${on ? "border-silver bg-silver text-ink" : "border-graphite text-bone/80 hover:border-steel"}`;
 
@@ -149,8 +155,9 @@ export function ShopFilters({ o }: { o: FilterOptions }) {
   return (
     <>
       <div className="flex items-center justify-between gap-4 border-y border-graphite py-3 lg:hidden">
-        <button type="button" onClick={() => setOpen(true)} className="text-xs tracking-[0.3em] uppercase" aria-expanded={open} aria-controls="filters-drawer">
+        <button type="button" onClick={() => setOpen(true)} className="flex items-center gap-2 text-xs tracking-[0.3em] uppercase" aria-expanded={open} aria-controls="filters-drawer">
           {t("filters")}
+          {activeCount > 0 && <span className="bg-silver px-1.5 py-0.5 text-[10px] tracking-normal text-ink tabular-nums">{activeCount}</span>}
         </button>
         <SortSelect />
       </div>

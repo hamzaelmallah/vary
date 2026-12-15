@@ -58,7 +58,8 @@
     "contact": "Contact",
     "privacy": "Privacy",
     "terms": "Terms",
-    "admin": "Admin"
+    "admin": "Admin",
+    "track": "Track your order"
   },
   "home": {
     "heroEyebrow": "Drop 02 — Built in Cairo",
@@ -346,7 +347,27 @@
     "errorNotConfigured": "Checkout isn't switched on yet: the store owner still needs to add the payment and database keys.",
     "errorNotReleased": "{item} hasn't been released yet.",
     "errorValidation": "Please check the highlighted fields.",
-    "secure": "Payments are processed securely by our payment partner. We never see your card number."
+    "secure": "Payments are processed securely by our payment partner. We never see your card number.",
+    "errorCancelled": "Payment was cancelled. Your bag is still here, so you can try again.",
+    "errorLimit": "{item}: numbered pieces are limited to {count} per order. We've updated your bag.",
+    "errorPromo": "That code can't be used any more. We've removed it; your order wasn't placed.",
+    "errorRate": "Too many tries. Please wait a few minutes and try again.",
+    "emailHint": "For your order confirmation and tracking.",
+    "phoneWhy": "The courier calls this number on delivery day.",
+    "phoneInvalidEg": "Enter an Egyptian mobile number, like 010 1234 5678.",
+    "phoneInvalidUs": "Enter a 10-digit US phone number.",
+    "savedAddresses": "Saved addresses",
+    "newAddress": "Use a new address",
+    "arrives": "Estimated delivery: {from} – {to}",
+    "cardWalletEg": "Card, mobile wallet or installments (Paymob)",
+    "showSummary": "Show order summary",
+    "hideSummary": "Hide order summary",
+    "promo": "Promo code",
+    "apply": "Apply",
+    "promoApplied": "Code {code} applied",
+    "promoInvalid": "That code isn't valid.",
+    "promoMinimum": "This code needs an order of {amount} or more.",
+    "discount": "Discount ({code})"
   },
   "success": {
     "title": "Thank you",
@@ -359,7 +380,20 @@
     "continue": "Continue shopping",
     "notFound": "We couldn't find that order.",
     "items": "Items",
-    "edition": "Edition no. {numbers}"
+    "edition": "Edition no. {numbers}",
+    "discount": "Discount",
+    "statusTitle": "Order status",
+    "step_placed": "Placed",
+    "step_confirmed": "Confirmed",
+    "step_shipped": "Shipped",
+    "step_delivered": "Delivered",
+    "tracking": "Tracking number: {number}",
+    "trackParcel": "Track your parcel",
+    "confirmWhatsapp": "Confirm your order on WhatsApp",
+    "confirmWhatsappText": "Confirming my VAYRO order {number}. Cash on delivery, total {total}.",
+    "confirmWhy": "One tap confirms it, so we can ship sooner.",
+    "cancelled": "This order was cancelled.",
+    "refunded": "This order was refunded."
   },
   "account": {
     "title": "Account",
@@ -539,5 +573,21 @@
     "label": "Share",
     "copy": "Copy link",
     "copied": "Link copied"
+  },
+  "track": {
+    "title": "Track your order",
+    "intro": "Enter your order number (it's in your confirmation email) and the email you ordered with.",
+    "number": "Order number",
+    "email": "Email",
+    "submit": "Find my order",
+    "notFound": "We couldn't find an order with that number and email. Check both and try again.",
+    "error": "Something went wrong. Please try again in a minute."
+  },
+  "unsubscribe": {
+    "title": "Unsubscribe",
+    "working": "One moment…",
+    "done": "You're unsubscribed. You won't get these emails any more.",
+    "failed": "That link didn't work. Reply to any of our emails and we'll remove you by hand.",
+    "back": "Back to the shop"
   }
 }

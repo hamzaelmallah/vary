@@ -26,6 +26,7 @@ export function Footer() {
     ["/size-guide", t("nav.sizeGuide")],
     ["/shipping-returns", t("nav.shipping")],
     ["/faq", t("nav.faq")],
+    ["/track", t("nav.track")],
     ["/contact", t("nav.contact")],
     ["/story", t("nav.story")],
   ];
