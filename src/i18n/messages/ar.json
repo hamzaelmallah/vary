@@ -60,13 +60,6 @@
     "terms": "الشروط",
     "admin": "الإدارة"
   },
-  "gate": {
-    "title": "أهلاً بك في VAYRO",
-    "language": "اختر لغتك",
-    "region": "اختر منطقتك",
-    "enter": "ادخل",
-    "note": "يمكنك تغيير ذلك في أي وقت من القائمة."
-  },
   "home": {
     "heroEyebrow": "الإصدار ٠٢ — صُنع في القاهرة",
     "heroTitle": "أقوى معاً",
@@ -203,7 +196,16 @@
     "breadcrumb": "مسار التنقل",
     "readPolicy": "اقرأ السياسة كاملة",
     "stickySize": "المقاس: {size}",
-    "chooseSize": "اختر المقاس"
+    "chooseSize": "اختر المقاس",
+    "recentlyViewed": "شاهدتها مؤخراً",
+    "seeReviews": "عرض التقييمات",
+    "trustCod": "الدفع عند الاستلام",
+    "trustReturns": "إرجاع خلال ١٤ يوماً",
+    "trustSecure": "دفع آمن",
+    "editionLimit": "قطعة مرقّمة: حتى {count, plural, other {#}} لكل طلب.",
+    "quickAdd": "إضافة سريعة",
+    "quickAddTitle": "اختر مقاسك",
+    "viewDetails": "عرض كل التفاصيل"
   },
   "sizeGuide": {
     "title": "دليل المقاسات",
@@ -298,7 +300,10 @@
     "increase": "زيادة الكمية",
     "decrease": "تقليل الكمية",
     "count": "{count, plural, =0 {السلة فارغة} one {قطعة واحدة} other {# قطع}}",
-    "unavailable": "لم يعد متاحاً"
+    "unavailable": "لم يعد متاحاً",
+    "completeLook": "أكمل الإطلالة",
+    "freeAway": "باقي {amount} على التوصيل المجاني.",
+    "freeUnlocked": "التوصيل مجاني لطلبك."
   },
   "checkout": {
     "title": "إتمام الطلب",
@@ -480,10 +485,10 @@
     "arrives": "يصل {from} – {to}",
     "arrivesIn": "التوصيل خلال {eta}",
     "to": "التوصيل إلى",
-    "cutoff": "اطلب قبل الساعة {hour}:00 ويخرج طلبك اليوم.",
     "tomorrow": "اطلب الآن ويخرج طلبك صباح الغد.",
     "whatsapp": "عندك سؤال عن القطعة؟ كلّمنا على واتساب",
-    "whatsappText": "مرحباً VAYRO، عندي سؤال عن {product}: {url}"
+    "whatsappText": "مرحباً VAYRO، عندي سؤال عن {product}: {url}",
+    "cutoffIn": "اطلب خلال {hours, plural, =0 {} one {ساعة و} two {ساعتين و} few {# ساعات و} many {# ساعة و} other {# ساعة و}}{minutes, plural, other {#}} دقيقة ويُشحن اليوم."
   },
   "reviews": {
     "title": "التقييمات",
@@ -519,5 +524,20 @@
     "none": "لا نتائج لـ «{q}». جرّب لوناً أو نوعاً، مثل «أسود» أو «هودي».",
     "seeAll": "كل النتائج لـ «{q}»",
     "soldOut": "نفدت الكمية"
+  },
+  "welcome": {
+    "label": "اللغة والمنطقة",
+    "summary": "أنت تتسوّق باللغة {language}، بأسعار {region} ({currency}).",
+    "ok": "تمام",
+    "change": "تغيير",
+    "done": "تم",
+    "close": "إغلاق",
+    "language": "اللغة",
+    "region": "المنطقة"
+  },
+  "share": {
+    "label": "مشاركة",
+    "copy": "نسخ الرابط",
+    "copied": "تم نسخ الرابط"
   }
 }

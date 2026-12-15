@@ -60,13 +60,6 @@
     "terms": "Terms",
     "admin": "Admin"
   },
-  "gate": {
-    "title": "Welcome to VAYRO",
-    "language": "Choose your language",
-    "region": "Choose your region",
-    "enter": "Enter",
-    "note": "You can change this any time from the menu."
-  },
   "home": {
     "heroEyebrow": "Drop 02 — Built in Cairo",
     "heroTitle": "Stronger Together",
@@ -203,7 +196,16 @@
     "breadcrumb": "Breadcrumb",
     "readPolicy": "Read the full policy",
     "stickySize": "Size: {size}",
-    "chooseSize": "Choose size"
+    "chooseSize": "Choose size",
+    "recentlyViewed": "Recently viewed",
+    "seeReviews": "See reviews",
+    "trustCod": "Cash on delivery",
+    "trustReturns": "14-day returns",
+    "trustSecure": "Secure payment",
+    "editionLimit": "Numbered piece: up to {count} per order.",
+    "quickAdd": "Quick add",
+    "quickAddTitle": "Choose your size",
+    "viewDetails": "View full details"
   },
   "sizeGuide": {
     "title": "Size guide",
@@ -298,7 +300,10 @@
     "increase": "Increase quantity",
     "decrease": "Decrease quantity",
     "count": "{count, plural, =0 {Cart is empty} one {# item} other {# items}}",
-    "unavailable": "No longer available"
+    "unavailable": "No longer available",
+    "completeLook": "Complete the look",
+    "freeAway": "You're {amount} away from free delivery.",
+    "freeUnlocked": "You've got free delivery."
   },
   "checkout": {
     "title": "Checkout",
@@ -480,10 +485,10 @@
     "arrives": "Arrives {from} – {to}",
     "arrivesIn": "Delivery in {eta}",
     "to": "Delivering to",
-    "cutoff": "Order before {hour}:00 and it leaves today.",
     "tomorrow": "Order now and it leaves tomorrow morning.",
     "whatsapp": "Questions about this piece? Ask us on WhatsApp",
-    "whatsappText": "Hi VAYRO, I have a question about {product}: {url}"
+    "whatsappText": "Hi VAYRO, I have a question about {product}: {url}",
+    "cutoffIn": "Order within {hours, plural, =0 {} one {# hr } other {# hrs }}{minutes} min and it leaves today."
   },
   "reviews": {
     "title": "Reviews",
@@ -519,5 +524,20 @@
     "none": "Nothing matches “{q}”. Try a colour or a type, like “black” or “hoodie”.",
     "seeAll": "See all results for “{q}”",
     "soldOut": "Sold out"
+  },
+  "welcome": {
+    "label": "Language and region",
+    "summary": "You're shopping in {language}, with prices for {region} ({currency}).",
+    "ok": "Looks good",
+    "change": "Change",
+    "done": "Done",
+    "close": "Close",
+    "language": "Language",
+    "region": "Region"
+  },
+  "share": {
+    "label": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied"
   }
 }

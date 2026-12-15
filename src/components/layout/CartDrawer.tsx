@@ -2,7 +2,12 @@ import { AnimatePresence, m } from "framer-motion";
 import { Image } from "@/components/ui/Image";
 import { useLocale, useTranslations } from "@/i18n";
 import { useEffect, useRef } from "react";
-import { CloseIcon, MinusIcon, PlusIcon } from "@/components/brand/Icons";
+import { CashIcon, CloseIcon, LockIcon, MinusIcon, PlusIcon, ReturnIcon } from "@/components/brand/Icons";
+import { QuickAdd } from "@/components/product/QuickAdd";
+import { Price } from "@/components/ui/Price";
+import { dropFor } from "@/lib/catalog";
+import { isSoldOut, purchasable } from "@/lib/stock";
+import { useCatalog, useNow } from "@/lib/store-data";
 import { lockScroll } from "@/components/motion/MotionRoot";
 import { Link } from "@/i18n/navigation";
 import { formatPrice, t as tr } from "@/lib/format";
@@ -14,8 +19,11 @@ import { usePrefs } from "./Preferences";
 export function CartDrawer() {
   const t = useTranslations("cart");
   const tc = useTranslations("common");
+  const tp = useTranslations("product");
   const locale = useLocale() as Locale;
-  const { currency, region } = usePrefs();
+  const { currency, region, isMember } = usePrefs();
+  const catalog = useCatalog();
+  const now = useNow();
   const { items, open, setOpen, setQuantity, remove } = useCart();
   const panel = useRef<HTMLDivElement>(null);
   const rtl = locale === "ar";
@@ -27,6 +35,19 @@ export function CartDrawer() {
 
   const subtotal = cartSubtotal(items, currency);
   const free = REGIONS[region].shipping.freeOver;
+
+  // "Complete the look": pieces from the same look (or collection) as what's in the bag.
+  const inBag = new Set(items.map((i) => i.productId));
+  const bagProducts = catalog.products.filter((p) => inBag.has(p.id));
+  const looks = new Set(bagProducts.map((p) => p.lookGroup).filter(Boolean));
+  const collections = new Set(bagProducts.map((p) => p.collection));
+  const suggestions = catalog.products
+    .filter((p) => !inBag.has(p.id) && !isSoldOut(p) && purchasable(p, dropFor(catalog, p), isMember, now))
+    .map((p) => ({ p, score: (p.lookGroup && looks.has(p.lookGroup) ? 2 : 0) + (collections.has(p.collection) ? 1 : 0) }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.p.sort - b.p.sort)
+    .slice(0, 3)
+    .map((x) => x.p);
 
   return (
     <AnimatePresence>
@@ -103,15 +124,37 @@ export function CartDrawer() {
                       </div>
                     </li>
                   ))}
+                  {suggestions.length > 0 && (
+                    <li className="py-6">
+                      <p className="label mb-4">{t("completeLook")}</p>
+                      <ul className="grid grid-cols-3 gap-3">
+                        {suggestions.map((p) => (
+                          <li key={p.id} className="group relative">
+                            <Link href={`/product/${p.slug}`} onClick={() => setOpen(false)} className="block">
+                              <div className="relative aspect-[4/5] overflow-hidden bg-graphite">
+                                <Image src={p.images.front} alt={tr(p.name, locale)} fill sizes="120px" className="object-cover" />
+                              </div>
+                              <p className="mt-2 line-clamp-2 text-xs leading-snug">{tr(p.name, locale)}</p>
+                              <Price prices={p.prices} className="text-xs text-mute tabular-nums" />
+                            </Link>
+                            <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[4/5] [&>*]:pointer-events-auto [&>button]:!bottom-1 [&>button]:!end-1 [&>button]:!opacity-100">
+                              <QuickAdd product={p} />
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  )}
                 </ul>
                 <div className="border-t border-graphite px-6 py-6">
-                  {subtotal < free && (
-                    <div className="mb-5">
-                      <div className="h-px w-full bg-graphite">
-                        <div className="h-px bg-silver transition-all" style={{ width: `${Math.min(100, (subtotal / free) * 100)}%` }} />
-                      </div>
+                  <div className="mb-5" aria-live="polite">
+                    <p className="mb-2 text-xs text-bone/85">
+                      {subtotal < free ? t("freeAway", { amount: formatPrice(free - subtotal, currency, locale) }) : t("freeUnlocked")}
+                    </p>
+                    <div className="h-px w-full bg-graphite" aria-hidden="true">
+                      <div className="h-px bg-silver transition-all" style={{ width: `${Math.min(100, (subtotal / free) * 100)}%` }} />
                     </div>
-                  )}
+                  </div>
                   <div className="flex justify-between text-sm">
                     <span>{t("subtotal")}</span>
                     <span className="tabular-nums">{formatPrice(subtotal, currency, locale)}</span>
@@ -124,6 +167,11 @@ export function CartDrawer() {
                   >
                     {t("checkout")}
                   </Link>
+                  <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-mute">
+                    {region === "EG" && <li className="flex items-center gap-1"><CashIcon className="h-3.5 w-3.5" /> {tp("trustCod")}</li>}
+                    <li className="flex items-center gap-1"><ReturnIcon className="h-3.5 w-3.5" /> {tp("trustReturns")}</li>
+                    <li className="flex items-center gap-1"><LockIcon className="h-3.5 w-3.5" /> {tp("trustSecure")}</li>
+                  </ul>
                 </div>
               </>
             )}

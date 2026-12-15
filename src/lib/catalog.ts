@@ -118,17 +118,23 @@ export async function loadCatalog(client: SupabaseClient | null, includeInactive
   if (!client) return staticCatalog;
   let productQuery = client.from("products").select("*, product_stock(size, quantity)").order("sort");
   if (!includeInactive) productQuery = productQuery.eq("active", true);
-  const [p, c, d] = await Promise.all([
+  const [p, c, d, r] = await Promise.all([
     productQuery,
     client.from("collections").select("*").order("sort"),
     client.from("drops").select("*").order("release_at"),
+    // Star ratings. Optional: an older database without this view still works.
+    client.from("product_ratings").select("product_id, average, count"),
   ]);
   if (p.error || c.error || d.error) {
     console.warn("[catalog] Supabase read failed, using the static catalogue.", p.error ?? c.error ?? d.error);
     return staticCatalog;
   }
+  const ratings = new Map<string, { average: number; count: number }>();
+  for (const x of (r.error ? [] : (r.data ?? [])) as { product_id: string; average: number; count: number }[]) {
+    ratings.set(x.product_id, { average: Number(x.average), count: Number(x.count) });
+  }
   return {
-    products: (p.data as ProductRow[]).map(productFromRow),
+    products: (p.data as ProductRow[]).map((row) => ({ ...productFromRow(row), rating: ratings.get(row.id) ?? null })),
     collections: (c.data as CollectionRow[]).map(collectionFromRow),
     drops: (d.data as DropRow[]).map(dropFromRow),
     source: "supabase",

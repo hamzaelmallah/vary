@@ -55,6 +55,8 @@ export interface Product {
   lookGroup?: string | null;
   sort: number;
   active: boolean;
+  /** Approved reviews: average stars and how many. Absent until the first approved review. */
+  rating?: { average: number; count: number } | null;
 }
 
 export interface Collection {

@@ -9,11 +9,6 @@ html:not([data-region]) [data-cur]:not([data-cur="EGP"]) {
   display: none;
 }
 
-/* Returning visitors have already passed the welcome gate. */
-html[data-gate="done"] #gate {
-  display: none;
-}
-
 html {
   background: var(--color-ink);
   color: var(--color-bone);

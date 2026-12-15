@@ -2,8 +2,8 @@ import { useState } from "react";
 import { WhatsAppIcon } from "@/components/brand/Icons";
 import { usePrefs } from "@/components/layout/Preferences";
 import { useTranslations } from "@/i18n";
-import { addBusinessDays, deliveryDays, EG_GOVERNORATES, REGIONS, SAME_DAY_CUTOFF_HOUR } from "@/lib/regions";
-import { absoluteUrl, site } from "@/lib/site";
+import { deliveryWindow, EG_GOVERNORATES, REGIONS } from "@/lib/regions";
+import { absoluteUrl, site, whatsappLink } from "@/lib/site";
 import { useMounted, useNow } from "@/lib/store-data";
 
 const AREA_KEY = "vayro_area";
@@ -24,14 +24,10 @@ export function DeliveryEstimate({ productName, path }: { productName: string; p
   const [area, setArea] = useState<string | null>(null);
   const current = area ?? (mounted ? readArea() : "Cairo");
 
-  const start = new Date(now);
-  const shipsToday = start.getHours() < SAME_DAY_CUTOFF_HOUR;
-  const [min, max] = deliveryDays(region, region === "EG" ? current : undefined);
+  const { from, to, minutesLeft } = deliveryWindow(region, current, now);
   const fmt = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
-  const from = addBusinessDays(start, min + (shipsToday ? 0 : 1), region);
-  const to = addBusinessDays(start, max + (shipsToday ? 0 : 1), region);
   const r = REGIONS[region];
-  const ask = encodeURIComponent(t("whatsappText", { product: productName, url: absoluteUrl(path) }));
+  const ask = t("whatsappText", { product: productName, url: absoluteUrl(path) });
 
   return (
     <div className="space-y-4 border border-graphite p-5 text-sm">
@@ -60,10 +56,16 @@ export function DeliveryEstimate({ productName, path }: { productName: string; p
           </select>
         </label>
       )}
-      <p className="text-xs text-mute">{shipsToday ? t("cutoff", { hour: SAME_DAY_CUTOFF_HOUR }) : t("tomorrow")}</p>
-      <a href={`https://wa.me/${site.whatsapp}?text=${ask}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs text-bone underline underline-offset-4 hover:text-silver">
-        <WhatsAppIcon className="h-4 w-4" /> {t("whatsapp")}
-      </a>
+      {mounted && (
+        <p className="text-xs text-mute">
+          {minutesLeft !== null ? t("cutoffIn", { hours: Math.floor(minutesLeft / 60), minutes: minutesLeft % 60 }) : t("tomorrow")}
+        </p>
+      )}
+      {site.whatsappSet && (
+        <a href={whatsappLink(ask)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs text-bone underline underline-offset-4 hover:text-silver">
+          <WhatsAppIcon className="h-4 w-4" /> {t("whatsapp")}
+        </a>
+      )}
     </div>
   );
 }
