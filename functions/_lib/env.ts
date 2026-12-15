@@ -17,6 +17,10 @@ export interface Env {
   PAYMOB_PUBLIC_KEY?: string;
   PAYMOB_CARD_INTEGRATION_ID?: string;
   PAYMOB_HMAC_SECRET?: string;
+  /** Optional: extra Paymob integration ids (wallets, installments), comma-separated. */
+  PAYMOB_EXTRA_INTEGRATION_IDS?: string;
+  /** Random string the scheduled job (/api/cron) must send. Without it, /api/cron is switched off. */
+  CRON_SECRET?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
   CONTACT_TO_EMAIL?: string;

@@ -6,6 +6,7 @@ import { Orders } from "@/components/admin/Orders";
 import { Overview } from "@/components/admin/Overview";
 import { ProductEditor } from "@/components/admin/ProductEditor";
 import { Products } from "@/components/admin/Products";
+import { Promos } from "@/components/admin/Promos";
 import { usePrefs } from "@/components/layout/Preferences";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Seo } from "@/lib/head";
@@ -15,6 +16,7 @@ const NAV = [
   ["/admin/products", "Products"],
   ["/admin/orders", "Orders"],
   ["/admin/drops", "Drops"],
+  ["/admin/promos", "Promo codes"],
   ["/admin/inbox", "Inbox"],
 ] as const;
 
@@ -65,6 +67,7 @@ function AdminGate() {
         <Route path="products/:id" element={<ProductEditor />} />
         <Route path="orders" element={<Orders />} />
         <Route path="drops" element={<Drops />} />
+        <Route path="promos" element={<Promos />} />
         <Route path="inbox" element={<Inbox />} />
         <Route path="*" element={<p className="text-mute">Not found.</p>} />
       </Routes>

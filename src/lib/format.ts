@@ -1,11 +1,22 @@
 import type { Currency, Locale, Localized } from "./types";
 
+/**
+ * "EGP 2,100" / "$55" in English; "٢٬١٠٠ ج.م." / "٥٥ $" in Arabic, so Arabic prices
+ * never mix Latin letters with Arabic digits.
+ */
 export function formatPrice(amount: number, currency: Currency, locale: Locale): string {
-  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
+  const digits = Number.isInteger(amount) ? 0 : 2;
+  if (locale === "ar") {
+    // Built by hand: browsers and Node disagree on Arabic currency symbols, and the
+    // prerendered HTML must match what the browser renders.
+    const n = new Intl.NumberFormat("ar-EG", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
+    return `${n}\u00a0${currency === "EGP" ? "ج.م." : "$"}`;
+  }
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
     currencyDisplay: currency === "EGP" ? "code" : "symbol",
-    maximumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: digits,
   }).format(amount);
 }
 

@@ -5,6 +5,8 @@ import { Price } from "@/components/ui/Price";
 import { t as tr } from "@/lib/format";
 import { LOW_STOCK_THRESHOLD, isSoldOut, sizesOf, totalStock } from "@/lib/stock";
 import type { Currency, Locale, Product } from "@/lib/types";
+import { QuickAdd } from "./QuickAdd";
+import { RatingBadge } from "./RatingBadge";
 import { WishlistButton } from "./WishlistButton";
 
 /**
@@ -78,11 +80,20 @@ export function ProductCard({
           <div>
             <h3 className="text-sm leading-snug text-bone">{name}</h3>
             <p className="mt-1 text-xs text-mute">{tr(p.colour.name, locale)}</p>
+            {p.rating && p.rating.count > 0 && (
+              <p className="mt-1.5">
+                <RatingBadge product={p} />
+              </p>
+            )}
           </div>
           <Price prices={p.prices} className={`shrink-0 text-sm tabular-nums ${soldOut ? "text-mute" : ""}`} />
         </div>
       </Link>
       <WishlistButton productId={p.id} className="absolute end-2 top-2 p-2" />
+      {/* Sits over the bottom corner of the photo (the photo is 4:5, so its bottom is at 125% of the width). */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[4/5] [&>*]:pointer-events-auto">
+        <QuickAdd product={p} />
+      </div>
     </article>
   );
 }

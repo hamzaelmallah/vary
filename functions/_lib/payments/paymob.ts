@@ -9,6 +9,18 @@ import { PaymentNotConfiguredError, type PaymentProvider } from "./types";
 const base = () => (settings().PAYMOB_API_BASE ?? "https://accept.paymob.com").replace(/\/$/, "");
 const toCents = (n: number) => Math.round(n * 100);
 
+/**
+ * Optional: more Paymob integrations shown on the same payment page, for example a
+ * mobile-wallet or valU / installments integration. Set PAYMOB_EXTRA_INTEGRATION_IDS
+ * to their ids, comma-separated. (Then set VITE_PAYMOB_WALLETS=1 so checkout says so.)
+ */
+function extraIntegrations(): number[] {
+  return (settings().PAYMOB_EXTRA_INTEGRATION_IDS ?? "")
+    .split(",")
+    .map((x) => Number(x.trim()))
+    .filter((n) => Number.isInteger(n) && n > 0);
+}
+
 function keys() {
   const secret = settings().PAYMOB_SECRET_KEY;
   const publicKey = settings().PAYMOB_PUBLIC_KEY;
@@ -82,6 +94,8 @@ export const paymobProvider: PaymentProvider = {
       description: l.size,
     }));
     if (order.shipping > 0) items.push({ name: "Shipping", amount: toCents(order.shipping), quantity: 1, description: "Shipping" });
+    // Paymob wants the items to add up to the amount. With a promo code, send one line for the whole order.
+    const lineItems = order.discount > 0 ? [{ name: `Order ${order.orderNumber}`, amount: toCents(order.total), quantity: 1, description: order.promoCode ?? "Discount" }] : items;
 
     const res = await fetch(`${base()}/v1/intention/`, {
       method: "POST",
@@ -89,8 +103,8 @@ export const paymobProvider: PaymentProvider = {
       body: JSON.stringify({
         amount: toCents(order.total),
         currency: order.currency,
-        payment_methods: [integrationId],
-        items,
+        payment_methods: [integrationId, ...extraIntegrations()],
+        items: lineItems,
         billing_data: {
           first_name: first || "Customer",
           last_name: rest.join(" ") || "-",

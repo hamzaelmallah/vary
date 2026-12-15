@@ -11,7 +11,7 @@ export interface Region {
   currency: Currency;
   name: Localized;
   flag: string;
-  /** Payment methods offered at checkout. */
+  /** Payment methods offered at checkout, in order (the first is picked by default). */
   methods: ("card" | "cod")[];
   /** Shipping, in the region's currency. TODO(owner): confirm real rates. */
   shipping: {
@@ -29,7 +29,7 @@ export const REGIONS: Record<RegionCode, Region> = {
     currency: "EGP",
     name: { en: "Egypt", ar: "مصر" },
     flag: "EG",
-    methods: ["card", "cod"],
+    methods: ["cod", "card"], // cash on delivery first: most Egyptian shoppers pay this way
     shipping: {
       standard: 120,
       local: { areas: ["Cairo", "Giza"], rate: 80 },
@@ -138,4 +138,28 @@ export function addBusinessDays(from: Date, days: number, region: RegionCode): D
     if (!off(d)) left--;
   }
   return d;
+}
+
+/** Hours and minutes on the warehouse clock (Cairo), whatever the shopper's own time zone. */
+export function cairoClock(now: number): { hour: number; minute: number; friday: boolean } {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" }).formatToParts(new Date(now));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return { hour: Number(get("hour")), minute: Number(get("minute")), friday: get("weekday") === "Fri" };
+}
+
+/**
+ * When an order placed now arrives, and how long is left to make today's dispatch.
+ * minutesLeft is null when today's dispatch has passed (or it's Friday).
+ */
+export function deliveryWindow(region: RegionCode, area: string | undefined, now: number): { from: Date; to: Date; minutesLeft: number | null } {
+  const c = cairoClock(now);
+  const left = (SAME_DAY_CUTOFF_HOUR - c.hour) * 60 - c.minute;
+  const shipsToday = left > 0 && !c.friday;
+  const [min, max] = deliveryDays(region, region === "EG" ? area : undefined);
+  const start = new Date(now);
+  return {
+    from: addBusinessDays(start, min + (shipsToday ? 0 : 1), region),
+    to: addBusinessDays(start, max + (shipsToday ? 0 : 1), region),
+    minutesLeft: shipsToday ? left : null,
+  };
 }
