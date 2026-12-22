@@ -12,7 +12,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -39,8 +39,16 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Downloading Chromium every run took so long the job hit its own timeout.
+      - name: Cache the test browser
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install the browser for the end-to-end tests
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install ${{ steps.browser-cache.outputs.cache-hit == 'true' && 'chromium' || '--with-deps chromium' }}
 
       - name: End-to-end tests (real browser, served as Cloudflare serves it)
         run: npx playwright test
