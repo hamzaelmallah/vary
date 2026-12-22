@@ -30,7 +30,7 @@ The site runs **right away with no keys**: you see the sample catalogue, and che
 
 ## 1. Run it on your computer
 
-1. Install **Node.js 20.9 or newer** from <https://nodejs.org> (choose "LTS").
+1. Install **Node.js 22.12 or newer** from <https://nodejs.org> (choose "LTS"). Wrangler, which serves the site the way Cloudflare does, needs that version.
 2. Open a terminal in this folder and install everything once:
 
    ```bash
