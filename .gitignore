@@ -18,3 +18,7 @@ dist-ssr/
 *.tsbuildinfo
 coverage/
 public/_img/
+
+# test output
+test-results/
+playwright-report/
