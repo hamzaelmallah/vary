@@ -90,6 +90,25 @@ ok("bag comes back from its link", res.r?.rows[0].r.items.length === 1);
 await db.exec(`reset role`);
 await db.query(`select create_order($1::jsonb, '[]'::jsonb)`, [JSON.stringify({ email: "SHOPPER@x.com", phone: "1", full_name: "S", region: "EG", currency: "EGP", subtotal: 0, shipping: 0, total: 0, payment_provider: "cod", payment_method: "cod", shipping_address: {} })]);
 ok("buying marks the bag converted", (await db.query(`select converted_at from checkout_drafts where token=$1`, [token])).rows[0].converted_at !== null);
+// A stranger must not be able to aim reminder emails at someone else's inbox.
+await db.exec(`set role anon`);
+await tryq(`select save_checkout_draft('victim@x.com', '[{"productId":"a","size":"M","quantity":1}]'::jsonb, 'en', 'EG')`);
+await db.exec(`reset role`);
+ok("a first bag is still saved for an address we don't know", (await db.query(`select count(*)::int n from checkout_drafts where email='victim@x.com'`)).rows[0].n === 1);
+// Pretend the reminder has gone out.
+await db.query(`update checkout_drafts set emailed_at = now() where email='victim@x.com'`);
+await db.exec(`set role anon`);
+await tryq(`select save_checkout_draft('victim@x.com', '[{"productId":"b","size":"L","quantity":2}]'::jsonb, 'en', 'EG')`);
+await db.exec(`reset role`);
+const victim = (await db.query(`select items, emailed_at from checkout_drafts where email='victim@x.com'`)).rows[0];
+ok("an unknown address gets one reminder only: the bag is not revived", victim.items[0].productId === "a");
+
+// Someone who has bought from us is not pushed back into the reminder flow.
+await db.exec(`set role anon`);
+await tryq(`select save_checkout_draft('SHOPPER@x.com', '[{"productId":"c","size":"S","quantity":1}]'::jsonb, 'en', 'EG')`);
+await db.exec(`reset role`);
+ok("a customer's own new bag reopens (they are known to us)", (await db.query(`select converted_at from checkout_drafts where email='shopper@x.com'`)).rows[0].converted_at === null);
+
 await db.exec(`set role anon`);
 res = await tryq(`select unsubscribe($1) r`, [token]);
 ok("unsubscribe from bag reminders", res.r?.rows[0].r === true);

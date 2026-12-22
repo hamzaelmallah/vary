@@ -91,7 +91,12 @@ async function dropEmails(db: SupabaseClient, catalog: Catalog): Promise<number>
           const locale = asLocale(m.locale);
           return { to: m.email, ...dropLiveEmail({ locale, dropName: tr(d.name, locale), href: absoluteUrl(`/${locale}/drops/${d.slug}`), early: true, products: products.map((p) => card(locale, p)) }) };
         });
-        sent += await sendBatch(emails);
+        const ok = await sendBatch(emails);
+        sent += ok;
+        // Claiming the drop before sending stops two runs emailing twice, but a
+        // failed send must not swallow the announcement: give the claim back so
+        // the next run tries again. A drop nobody hears about is the worst case.
+        if (ok < emails.length) await db.from("drops").update({ early_announced_at: null }).eq("slug", d.slug);
       }
     }
 
@@ -117,7 +122,13 @@ async function dropEmails(db: SupabaseClient, catalog: Catalog): Promise<number>
       };
       forThisDrop.forEach((w) => add(w.email, asLocale(w.locale)));
       ((list ?? []) as { email: string; locale: string; unsubscribe_token: string }[]).forEach((n) => add(n.email, asLocale(n.locale), unsubscribeUrl(asLocale(n.locale), n.unsubscribe_token)));
-      sent += await sendBatch(emails);
+      const ok = await sendBatch(emails);
+      sent += ok;
+      if (ok < emails.length) {
+        // Same here: hand the announcement back so the next run retries it.
+        await db.from("drops").update({ announced_at: null }).eq("slug", d.slug);
+        continue; // and leave the waitlist unmarked, so nobody is recorded as told
+      }
       if (forThisDrop.length) await db.from("waitlist").update({ notified_at: new Date().toISOString() }).in("id", forThisDrop.map((w) => w.id));
     }
   }

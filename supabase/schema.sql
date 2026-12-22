@@ -667,12 +667,44 @@ create policy "drafts admin read" on public.checkout_drafts for select using (pu
 
 create or replace function public.save_checkout_draft(p_email text, p_items jsonb, p_locale text, p_region text) returns void
 language plpgsql security definer set search_path = public as $$
+declare
+  v_email text := lower(trim(coalesce(p_email, '')));
+  v_known boolean;
+  v_row public.checkout_drafts;
 begin
+  if v_email = '' then return; end if;
   perform public.check_rate('draft', 30, 600);
-  insert into public.checkout_drafts (email, items, locale, region)
-  values (lower(trim(p_email)), p_items, coalesce(p_locale, 'en'), coalesce(p_region, 'EG'))
-  on conflict (email) do update set items = excluded.items, locale = excluded.locale, region = excluded.region,
-    updated_at = now(), converted_at = null;
+  -- Also limit per address, not only per visitor: one person cannot keep
+  -- rewriting a stranger's saved bag from different connections.
+  if not public.hit_rate_limit_for('draft-email:' || md5(v_email), 5, 3600) then return; end if;
+
+  -- An address is "ours" when it signed in, ordered, or joined the list itself.
+  v_known := (auth.uid() is not null and exists (select 1 from auth.users u where u.id = auth.uid() and lower(u.email) = v_email))
+          or exists (select 1 from public.orders o where lower(o.email) = v_email)
+          or exists (select 1 from public.newsletter_signups n where n.email = v_email);
+
+  select * into v_row from public.checkout_drafts where email = v_email;
+
+  if v_row.email is null then
+    insert into public.checkout_drafts (email, items, locale, region)
+    values (v_email, p_items, coalesce(p_locale, 'en'), coalesce(p_region, 'EG'));
+    return;
+  end if;
+
+  -- Anyone can type any address into a checkout, so an address we have never
+  -- heard from gets ONE reminder in its life: once it has been emailed, or has
+  -- bought, this function will not revive it. That caps what a stranger can do
+  -- to someone else's inbox at a single message.
+  if not v_known and (v_row.emailed_at is not null or v_row.converted_at is not null) then return; end if;
+
+  update public.checkout_drafts set
+    items = p_items,
+    locale = coalesce(p_locale, 'en'),
+    region = coalesce(p_region, 'EG'),
+    updated_at = now(),
+    -- Only a customer we recognise starts a fresh bag after buying.
+    converted_at = case when v_known then null else v_row.converted_at end
+  where email = v_email;
 end;
 $$;
 
