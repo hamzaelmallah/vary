@@ -62,6 +62,7 @@ The site runs **right away with no keys**: you see the sample catalogue, and che
 | `npm run check` | Lint + types + translations + database tests + build. Run before every deploy |
 | `npm run test:db` | 42 tests that run `supabase/schema.sql` in a real Postgres and try to break its security rules |
 | `npm run test:i18n` | Fails if the code uses a translation key that English or Arabic is missing |
+| `npm run test:e2e` | Builds the site, then drives it in a real browser (phone + desktop): 30 tests |
 | `npm run seed:sql` | Rebuilds `supabase/seed.sql` after you edit `data/products.ts` |
 | `npm run images:crop` | Re-cuts product photos from the reference boards in `public/brand/` |
 
@@ -109,6 +110,7 @@ Full click-by-click steps are in [DEPLOY.md](DEPLOY.md), step 2. In short:
 
 - `supabase/tests/` runs your real `schema.sql` inside an in-memory Postgres and then *attacks* it: anonymous inserts, writing someone else's review, approving your own review, reading another customer's order, overselling stock, spam floods. 42 tests. If you change `schema.sql`, run them.
 - `scripts/check-i18n.mjs` catches a missing translation before a customer sees a raw key like `product.addToCart` on the Arabic site.
+- `tests/` drives the built site in a real browser, served exactly as Cloudflare serves it, on a phone and a desktop. `shop.spec.ts` walks the path that earns money: browse, search, add to cart, reach checkout. `regressions.spec.ts` holds one test per bug that reached the site once — the sticky mobile bar, the endless loading spinners, the Egyptian price shown to US visitors, the delivery estimate on unreleased pieces, sideways scrolling in Arabic. Each was checked by reintroducing the bug and watching the test fail.
 
 ## Where things live
 
