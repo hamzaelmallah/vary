@@ -62,3 +62,9 @@ export const ReturnIcon = ({ className }: P) => (
 export const TagIcon = ({ className }: P) => (
   <svg viewBox="0 0 24 24" className={className} {...base}><path d="M3 11.5V4h7.5L21 14.5 14.5 21z" /><circle cx="7.5" cy="7.5" r="1.3" /></svg>
 );
+export const ShareIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}><path d="M12 15V3M7 8l5-5 5 5" /><path d="M5 12v8h14v-8" /></svg>
+);
+export const LockIcon = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}><rect x="5" y="10" width="14" height="10" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+);

@@ -85,10 +85,10 @@ export default function ShopPage() {
         ]}
       />
       <StoreNotice source={catalog.source} />
-      <section className="relative mx-auto max-w-[1600px] px-4 pt-16 pb-10 sm:px-8">
+      <section className="relative mx-auto max-w-[1600px] px-4 pt-8 pb-6 sm:px-8 sm:pt-16 sm:pb-10">
         {active && <div className="pointer-events-none absolute inset-0 -z-10 opacity-30" style={{ background: `radial-gradient(ellipse 60% 100% at 20% 0%, ${active.accent}40, transparent 70%)` }} />}
         <p className="label">{active ? tr(active.tagline, locale) : "VAYRO"}</p>
-        <h1 className="display mt-3 text-3xl sm:text-5xl">{active ? tr(active.name, locale) : q ? t("searchTitle", { q }) : t("title")}</h1>
+        <h1 className="display mt-2 text-2xl sm:mt-3 sm:text-5xl">{active ? tr(active.name, locale) : q ? t("searchTitle", { q }) : t("title")}</h1>
       </section>
       <div className="mx-auto grid max-w-[1600px] gap-10 px-4 sm:px-8 lg:grid-cols-[260px_1fr]">
         <ShopFilters o={options} />
@@ -98,7 +98,7 @@ export default function ShopPage() {
             <p className="text-sm text-mute" aria-live="polite">{t("results", { count: products.length })}</p>
             <SortSelect />
           </div>
-          <p className="mb-6 text-sm text-mute lg:hidden" aria-live="polite">{t("results", { count: products.length })}</p>
+          <p className="mb-4 text-sm text-mute lg:hidden" aria-live="polite">{t("results", { count: products.length })}</p>
           {products.length === 0 ? (
             <p className="py-24 text-center text-mute">{t("empty")}</p>
           ) : (

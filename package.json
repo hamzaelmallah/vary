@@ -13,7 +13,7 @@
     "check": "npm run lint && npm run typecheck && npm run test:i18n && npm run test:db && npm run build",
     "seed:sql": "node scripts/generate-seed.ts",
     "images:crop": "python3 scripts/crop-reference-images.py",
-    "test:db": "node supabase/tests/orders.test.mjs && node supabase/tests/security.test.mjs && node supabase/tests/reviews.test.mjs",
+    "test:db": "node supabase/tests/orders.test.mjs && node supabase/tests/security.test.mjs && node supabase/tests/reviews.test.mjs && node supabase/tests/improvements.test.mjs",
     "test:i18n": "node scripts/check-i18n.mjs",
     "test:e2e": "npm run build && playwright test",
     "test:e2e:only": "playwright test"

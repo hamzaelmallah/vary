@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/format";
 import { tryRead } from "@/lib/net";
 import { getSupabase } from "@/lib/supabase.js";
 import type { Product, Size } from "@/lib/types";
+import { Stars } from "./Stars";
 
 interface Review {
   id: string;
@@ -18,14 +19,6 @@ interface Review {
   body: string;
   verified: boolean;
   created_at: string;
-}
-
-function Stars({ value, className = "h-4 w-4" }: { value: number; className?: string }) {
-  return (
-    <span className="flex gap-0.5 text-silver" aria-hidden="true">
-      {[1, 2, 3, 4, 5].map((n) => <StarIcon key={n} filled={n <= Math.round(value)} className={className} />)}
-    </span>
-  );
 }
 
 /** Reviews + "how does it fit?" summary for a product. Loaded in the browser so it's always current. */

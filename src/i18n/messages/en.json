@@ -58,14 +58,8 @@
     "contact": "Contact",
     "privacy": "Privacy",
     "terms": "Terms",
-    "admin": "Admin"
-  },
-  "gate": {
-    "title": "Welcome to VAYRO",
-    "language": "Choose your language",
-    "region": "Choose your region",
-    "enter": "Enter",
-    "note": "You can change this any time from the menu."
+    "admin": "Admin",
+    "track": "Track your order"
   },
   "home": {
     "heroEyebrow": "Drop 02 — Built in Cairo",
@@ -203,7 +197,16 @@
     "breadcrumb": "Breadcrumb",
     "readPolicy": "Read the full policy",
     "stickySize": "Size: {size}",
-    "chooseSize": "Choose size"
+    "chooseSize": "Choose size",
+    "recentlyViewed": "Recently viewed",
+    "seeReviews": "See reviews",
+    "trustCod": "Cash on delivery",
+    "trustReturns": "14-day returns",
+    "trustSecure": "Secure payment",
+    "editionLimit": "Numbered piece: up to {count} per order.",
+    "quickAdd": "Quick add",
+    "quickAddTitle": "Choose your size",
+    "viewDetails": "View full details"
   },
   "sizeGuide": {
     "title": "Size guide",
@@ -298,7 +301,10 @@
     "increase": "Increase quantity",
     "decrease": "Decrease quantity",
     "count": "{count, plural, =0 {Cart is empty} one {# item} other {# items}}",
-    "unavailable": "No longer available"
+    "unavailable": "No longer available",
+    "completeLook": "Complete the look",
+    "freeAway": "You're {amount} away from free delivery.",
+    "freeUnlocked": "You've got free delivery."
   },
   "checkout": {
     "title": "Checkout",
@@ -341,7 +347,27 @@
     "errorNotConfigured": "Checkout isn't switched on yet: the store owner still needs to add the payment and database keys.",
     "errorNotReleased": "{item} hasn't been released yet.",
     "errorValidation": "Please check the highlighted fields.",
-    "secure": "Payments are processed securely by our payment partner. We never see your card number."
+    "secure": "Payments are processed securely by our payment partner. We never see your card number.",
+    "errorCancelled": "Payment was cancelled. Your bag is still here, so you can try again.",
+    "errorLimit": "{item}: numbered pieces are limited to {count} per order. We've updated your bag.",
+    "errorPromo": "That code can't be used any more. We've removed it; your order wasn't placed.",
+    "errorRate": "Too many tries. Please wait a few minutes and try again.",
+    "emailHint": "For your order confirmation and tracking.",
+    "phoneWhy": "The courier calls this number on delivery day.",
+    "phoneInvalidEg": "Enter an Egyptian mobile number, like 010 1234 5678.",
+    "phoneInvalidUs": "Enter a 10-digit US phone number.",
+    "savedAddresses": "Saved addresses",
+    "newAddress": "Use a new address",
+    "arrives": "Estimated delivery: {from} – {to}",
+    "cardWalletEg": "Card, mobile wallet or installments (Paymob)",
+    "showSummary": "Show order summary",
+    "hideSummary": "Hide order summary",
+    "promo": "Promo code",
+    "apply": "Apply",
+    "promoApplied": "Code {code} applied",
+    "promoInvalid": "That code isn't valid.",
+    "promoMinimum": "This code needs an order of {amount} or more.",
+    "discount": "Discount ({code})"
   },
   "success": {
     "title": "Thank you",
@@ -354,7 +380,20 @@
     "continue": "Continue shopping",
     "notFound": "We couldn't find that order.",
     "items": "Items",
-    "edition": "Edition no. {numbers}"
+    "edition": "Edition no. {numbers}",
+    "discount": "Discount",
+    "statusTitle": "Order status",
+    "step_placed": "Placed",
+    "step_confirmed": "Confirmed",
+    "step_shipped": "Shipped",
+    "step_delivered": "Delivered",
+    "tracking": "Tracking number: {number}",
+    "trackParcel": "Track your parcel",
+    "confirmWhatsapp": "Confirm your order on WhatsApp",
+    "confirmWhatsappText": "Confirming my VAYRO order {number}. Cash on delivery, total {total}.",
+    "confirmWhy": "One tap confirms it, so we can ship sooner.",
+    "cancelled": "This order was cancelled.",
+    "refunded": "This order was refunded."
   },
   "account": {
     "title": "Account",
@@ -480,10 +519,10 @@
     "arrives": "Arrives {from} – {to}",
     "arrivesIn": "Delivery in {eta}",
     "to": "Delivering to",
-    "cutoff": "Order before {hour}:00 and it leaves today.",
     "tomorrow": "Order now and it leaves tomorrow morning.",
     "whatsapp": "Questions about this piece? Ask us on WhatsApp",
-    "whatsappText": "Hi VAYRO, I have a question about {product}: {url}"
+    "whatsappText": "Hi VAYRO, I have a question about {product}: {url}",
+    "cutoffIn": "Order within {hours, plural, =0 {} one {# hr } other {# hrs }}{minutes} min and it leaves today."
   },
   "reviews": {
     "title": "Reviews",
@@ -519,5 +558,36 @@
     "none": "Nothing matches “{q}”. Try a colour or a type, like “black” or “hoodie”.",
     "seeAll": "See all results for “{q}”",
     "soldOut": "Sold out"
+  },
+  "welcome": {
+    "label": "Language and region",
+    "summary": "You're shopping in {language}, with prices for {region} ({currency}).",
+    "ok": "Looks good",
+    "change": "Change",
+    "done": "Done",
+    "close": "Close",
+    "language": "Language",
+    "region": "Region"
+  },
+  "share": {
+    "label": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied"
+  },
+  "track": {
+    "title": "Track your order",
+    "intro": "Enter your order number (it's in your confirmation email) and the email you ordered with.",
+    "number": "Order number",
+    "email": "Email",
+    "submit": "Find my order",
+    "notFound": "We couldn't find an order with that number and email. Check both and try again.",
+    "error": "Something went wrong. Please try again in a minute."
+  },
+  "unsubscribe": {
+    "title": "Unsubscribe",
+    "working": "One moment…",
+    "done": "You're unsubscribed. You won't get these emails any more.",
+    "failed": "That link didn't work. Reply to any of our emails and we'll remove you by hand.",
+    "back": "Back to the shop"
   }
 }

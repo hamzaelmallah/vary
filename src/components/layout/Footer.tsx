@@ -5,7 +5,7 @@ import { SignupForm } from "@/components/forms/SignupForm";
 import { Link } from "@/i18n/navigation";
 import { useCatalog } from "@/lib/store-data";
 import { t as tr } from "@/lib/format";
-import { site } from "@/lib/site";
+import { site, whatsappLink } from "@/lib/site";
 import { useNow } from "@/lib/store-data";
 import { PreferenceSwitcher } from "./PreferenceSwitcher";
 
@@ -26,6 +26,7 @@ export function Footer() {
     ["/size-guide", t("nav.sizeGuide")],
     ["/shipping-returns", t("nav.shipping")],
     ["/faq", t("nav.faq")],
+    ["/track", t("nav.track")],
     ["/contact", t("nav.contact")],
     ["/story", t("nav.story")],
   ];
@@ -61,11 +62,13 @@ export function Footer() {
           <ul className="space-y-3 text-sm">
             <li><a href={site.instagram} className="text-bone/80 hover:text-bone" rel="noopener" target="_blank">Instagram</a></li>
             <li><a href={site.tiktok} className="text-bone/80 hover:text-bone" rel="noopener" target="_blank">TikTok</a></li>
-            <li>
-              <a href={`https://wa.me/${site.whatsapp}`} className="inline-flex items-center gap-2 text-bone/80 hover:text-bone" rel="noopener" target="_blank">
-                <WhatsAppIcon className="h-4 w-4" /> WhatsApp
-              </a>
-            </li>
+            {site.whatsappSet && (
+              <li>
+                <a href={whatsappLink()} className="inline-flex items-center gap-2 text-bone/80 hover:text-bone" rel="noopener" target="_blank">
+                  <WhatsAppIcon className="h-4 w-4" /> WhatsApp
+                </a>
+              </li>
+            )}
           </ul>
         </div>
       </div>

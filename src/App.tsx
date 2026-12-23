@@ -1,14 +1,15 @@
 import { Suspense, use, useEffect, useRef } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router";
 import { CartDrawer } from "@/components/layout/CartDrawer";
-import { EntryGate } from "@/components/layout/EntryGate";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { PreferencesProvider } from "@/components/layout/Preferences";
+import { WelcomeBanner } from "@/components/layout/WelcomeBanner";
 import { CustomCursor } from "@/components/motion/CustomCursor";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { DEFAULT_LOCALE, I18nProvider, isLocale, loadMessages, useTranslations, type Messages } from "@/i18n";
+import { track } from "@/lib/analytics";
 import { HeadContext, type HeadStore } from "@/lib/head";
 import { CatalogProvider, NowProvider } from "@/lib/store-data";
 import type { Catalog, Locale } from "@/lib/types";
@@ -50,6 +51,7 @@ function NavigationEffects() {
   const { pathname } = useLocation();
   const first = useRef(true);
   useEffect(() => {
+    track("page_view");
     if (first.current) {
       first.current = false;
       return;
@@ -74,7 +76,7 @@ function Layout({ children }: { children: React.ReactNode }) {
       <Footer />
       <CartDrawer />
       <CustomCursor />
-      <EntryGate />
+      <WelcomeBanner />
       <NavigationEffects />
     </>
   );

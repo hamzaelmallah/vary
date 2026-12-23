@@ -4,6 +4,18 @@ import { SIZES } from "./types";
 /** At or below this many units in a size, show "Only N left". */
 export const LOW_STOCK_THRESHOLD = 5;
 
+/**
+ * Numbered (limited edition) pieces: at most this many of one product per order,
+ * so one buyer (or a bot) can't take a whole drop. Checked again by /api/checkout.
+ */
+export const EDITION_LIMIT_PER_ORDER = 2;
+
+/** Most of this product and size one order may hold. */
+export function maxPerOrder(p: Product, size: Size): number {
+  const inStock = p.stock[size] ?? 0;
+  return p.editionSize ? Math.min(inStock, EDITION_LIMIT_PER_ORDER) : inStock;
+}
+
 export function sizesOf(p: Product): Size[] {
   if (p.fit === "one-size") return ["OS"];
   return SIZES.filter((s) => s in p.stock);

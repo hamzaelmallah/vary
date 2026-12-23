@@ -10,6 +10,9 @@ export interface OrderForPayment {
   locale: Locale;
   subtotal: number;
   shipping: number;
+  /** Promo-code discount, already taken off total. */
+  discount: number;
+  promoCode?: string;
   total: number;
   email: string;
   phone: string;

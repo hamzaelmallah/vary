@@ -71,12 +71,17 @@ test.describe("a first-time visitor", () => {
   // No cookies at all, unlike the rest of the suite.
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test("sees the language and region gate, and passes through it", async ({ page }) => {
+  // The full-screen gate blocked the shop on a first visit. It is now a small
+  // bar that never covers the page, and remembers the answer.
+  test("sees the welcome bar instead of a full-screen gate, and can dismiss it", async ({ page }) => {
     await page.goto("/en");
-    const gate = page.locator("#gate");
-    await expect(gate).toBeVisible();
-    await gate.getByRole("button", { name: /^enter$/i }).click();
-    await expect(gate).toBeHidden();
+    await expect(page.locator("#gate")).toHaveCount(0);
+    const bar = page.getByRole("region", { name: /language and region/i });
+    await expect(bar).toBeVisible();
+    await bar.getByRole("button", { name: /^looks good$/i }).click();
+    await expect(bar).toBeHidden();
+    await page.reload();
+    await expect(page.getByRole("region", { name: /language and region/i })).toHaveCount(0);
   });
 });
 

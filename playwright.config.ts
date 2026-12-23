@@ -19,7 +19,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "off",
-    // Skip the language/region gate: it is covered by its own test.
+    // Skip the welcome bar: it is covered by its own test.
     storageState: { cookies: [{ name: "vayro_gate", value: "1", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" }], origins: [] },
   },
   projects: [

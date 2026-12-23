@@ -23,6 +23,11 @@ export const stripeProvider: PaymentProvider = {
 
   async createPayment(order, urls) {
     const currency = order.currency.toLowerCase();
+    // A one-off Stripe coupon carries the promo-code discount, so Stripe charges exactly our total.
+    const discounts =
+      order.discount > 0
+        ? [{ coupon: (await stripe().coupons.create({ amount_off: toCents(order.discount), currency, duration: "once", name: order.promoCode ?? "Discount", max_redemptions: 1 })).id }]
+        : undefined;
     const session = await stripe().checkout.sessions.create({
       mode: "payment",
       customer_email: order.email,
@@ -50,6 +55,7 @@ export const stripeProvider: PaymentProvider = {
           },
         },
       ],
+      ...(discounts ? { discounts } : {}),
       success_url: urls.success,
       cancel_url: urls.cancel,
       expires_at: Math.floor(Date.now() / 1000) + 60 * 60, // stock is held for one hour

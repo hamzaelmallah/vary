@@ -6,11 +6,14 @@ const loadFeatures = () => import("./motion-features").then((m) => m.default);
 
 /**
  * Animation engine (loaded after the page is visible) + Lenis smooth scrolling.
- * Both switch off when the visitor asks for reduced motion.
+ * Both switch off when the visitor asks for reduced motion; Lenis also stays off on touch screens.
  */
 export function MotionRoot({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Phones and tablets already scroll smoothly; Lenis would only add a script and a
+    // never-ending animation loop that costs battery. Mouse and trackpad only.
+    if (!window.matchMedia("(pointer: fine)").matches) return;
     let lenis: LenisLike | undefined;
     let raf = 0;
     let cancelled = false;

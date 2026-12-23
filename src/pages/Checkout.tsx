@@ -5,6 +5,10 @@ import { usePrefs } from "@/components/layout/Preferences";
 import { useTranslations } from "@/i18n";
 import { Seo } from "@/lib/head";
 import { getSupabase } from "@/lib/supabase.js";
+import { maxPerOrder } from "@/lib/stock";
+import { useCatalog } from "@/lib/store-data";
+import type { Size } from "@/lib/types";
+import { useCart } from "@/stores/cart";
 
 export default function CheckoutPage() {
   const t = useTranslations("checkout");
@@ -12,6 +16,32 @@ export default function CheckoutPage() {
   const [sp] = useSearchParams();
   const { userId, userEmail, fullName } = usePrefs();
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
+  const catalog = useCatalog();
+  const restore = sp.get("restore");
+
+  // "Finish your order" link from the reminder email: put that bag back.
+  useEffect(() => {
+    if (!restore || !/^[0-9a-f-]{36}$/i.test(restore)) return;
+    let alive = true;
+    void (async () => {
+      await useCart.persist.rehydrate();
+      const db = await getSupabase();
+      const { data } = (await db?.rpc("get_checkout_draft", { p_token: restore })) ?? { data: null };
+      const saved = (data as { items?: { productId: string; size: Size; quantity: number }[] } | null)?.items ?? [];
+      if (!alive || saved.length === 0) return;
+      const items = [...useCart.getState().items];
+      for (const s of saved) {
+        const p = catalog.products.find((x) => x.id === s.productId);
+        const max = p ? maxPerOrder(p, s.size) : 0;
+        if (!p || max <= 0 || items.some((i) => i.productId === p.id && i.size === s.size)) continue;
+        items.push({ productId: p.id, slug: p.slug, size: s.size, name: p.name, image: p.images.front, prices: p.prices, maxQuantity: max, quantity: Math.min(s.quantity, max) });
+      }
+      useCart.setState({ items });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [restore, catalog]);
 
   useEffect(() => {
     if (!userId) return;

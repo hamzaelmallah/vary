@@ -2,7 +2,7 @@
 # The script hash and Supabase address placeholders below are filled in by scripts/prerender.mjs at build time.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' {{BOOT_HASH}}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' {{SUPABASE}}; media-src 'self' https:; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://accept.paymob.com; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' {{BOOT_HASH}} https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' {{SUPABASE}} https://cloudflareinsights.com; media-src 'self' https:; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://accept.paymob.com; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

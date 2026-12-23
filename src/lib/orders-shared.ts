@@ -24,7 +24,15 @@ export interface OrderRecord {
   payment_reference: string | null;
   shipping_address: Record<string, string>;
   confirmation_sent: boolean;
+  promo_code?: string | null;
+  discount?: number;
+  tracking_number?: string | null;
+  tracking_url?: string | null;
+  shipped_email_sent?: boolean;
+  expired?: boolean;
+  notes?: string | null;
   created_at: string;
+  updated_at?: string;
   order_items?: {
     product_id: string;
     product_slug: string;

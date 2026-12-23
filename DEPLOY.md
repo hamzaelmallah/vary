@@ -122,7 +122,7 @@ Sign-in will not work until you do this.
 
 Open your `.pages.dev` address on your **phone** and check:
 
-1. The entry screen appears; choose English or Arabic. The site loads.
+1. The site loads straight away, with a small bar at the bottom saying which language and region it picked. Tap **Looks good** or **Change**.
 2. **Shop** shows the products with prices. Open one.
 3. On the product page: **Find my size** gives you a size, and the delivery box shows dates for your governorate.
 4. Add something to the cart; the bag number goes up.
@@ -138,6 +138,30 @@ Open your `.pages.dev` address on your **phone** and check:
 8. Send yourself a message through the **Contact** page, then check **Admin → Inbox → Messages**.
 
 Checkout will say it is not switched on until you connect Paymob or Stripe (see README.md, section 3). Cash on delivery starts working as soon as Paymob is configured.
+
+---
+
+## Step 5b — Switch on the emails and scheduled jobs (recommended)
+
+The store sends these by itself once Resend is set up (README.md, section 3) and a small scheduled job runs every 15 minutes:
+
+- "It's live" to everyone on a drop's waitlist and the drop-alert list, and "your early access is open" to members
+- "Back in stock" for the size someone asked about
+- "Your order is on its way" when you mark an order **shipped** (with the tracking number you type in admin)
+- One "you left something in your bag" reminder, 1–48 hours after someone stops at checkout
+- "How did it fit?" three days after an order is marked **delivered**
+- Card orders nobody paid for within 90 minutes are cancelled and their stock goes back on sale
+
+To turn the job on:
+
+1. Make up a long random password (for example from a password manager). This is your `CRON_SECRET`.
+2. Cloudflare → **Workers & Pages → vayro → Settings → Variables and Secrets** → add `CRON_SECRET` as type **Secret** with that value. **Retry deployment**.
+3. GitHub → your repository → **Settings → Secrets and variables → Actions → New repository secret**: add `CRON_SECRET` (same value) and `SITE_URL` (your live address, e.g. `https://vayro.pages.dev`, no slash at the end).
+4. GitHub → **Actions → Scheduled jobs → Run workflow** to test it. The log ends with a line like `{"ok":true,"expiredOrders":0,...}`.
+
+Resend's free plan sends 100 emails a day. If your drop-alert list is bigger than that, upgrade Resend before a drop.
+
+**Already ran `schema.sql` before December 2026?** Run `supabase/migrations/20261215_store_improvements.sql` once in the SQL Editor (it only adds things). It brings promo codes, star ratings, order tracking, saved bags and shop statistics. Do this **before** the new code goes live: checkout needs it.
 
 ---
 

@@ -4,7 +4,14 @@ import { DeliveryEstimate } from "@/components/product/DeliveryEstimate";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductGallery, type GalleryImage } from "@/components/product/ProductGallery";
 import { PurchasePanel, type PurchaseState } from "@/components/product/PurchasePanel";
+import { RatingBadge } from "@/components/product/RatingBadge";
+import { RecentlyViewed } from "@/components/product/RecentlyViewed";
 import { Reviews } from "@/components/product/Reviews";
+import { ShareButton } from "@/components/product/ShareButton";
+import { Price } from "@/components/ui/Price";
+import { useEffect } from "react";
+import { track } from "@/lib/analytics";
+import { rememberViewed } from "@/lib/recent";
 import { useLocale, useTranslations } from "@/i18n";
 import { Link } from "@/i18n/navigation";
 import { collectionFor, dropFor } from "@/lib/catalog";
@@ -25,6 +32,12 @@ export default function ProductPage() {
   const now = useNow();
   const { region, isMember } = usePrefs();
   const p = catalog.products.find((x) => x.slug === slug);
+  const productId = p?.id;
+  useEffect(() => {
+    if (!slug || !productId) return;
+    rememberViewed(slug);
+    track("product_view", { productId });
+  }, [slug, productId]);
   if (!p) return <NotFoundPage />;
 
   const name = tr(p.name, locale);
@@ -71,6 +84,9 @@ export default function ProductPage() {
         url,
         itemCondition: "https://schema.org/NewCondition",
       })),
+      ...(p.rating && p.rating.count > 0
+        ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating.average, reviewCount: p.rating.count, bestRating: 5, worstRating: 1 } }
+        : {}),
     },
     {
       "@context": "https://schema.org",
@@ -103,7 +119,7 @@ export default function ProductPage() {
   return (
     <div className="pt-16">
       <Seo title={name} description={tr(p.description, locale)} path={`/product/${p.slug}`} image={p.images.front} imageAlt={name} type="product" jsonLd={jsonLd} />
-      <nav aria-label={t("breadcrumb")} className="mx-auto max-w-[1600px] px-4 pt-8 text-xs text-mute sm:px-8">
+      <nav aria-label={t("breadcrumb")} className="mx-auto hidden max-w-[1600px] px-4 pt-8 text-xs text-mute sm:block sm:px-8">
         <ol className="flex flex-wrap gap-2">
           <li><Link href="/shop" className="hover:text-bone">{tn("shop")}</Link> /</li>
           {collection && (
@@ -112,20 +128,33 @@ export default function ProductPage() {
           <li aria-current="page" className="text-bone/80">{name}</li>
         </ol>
       </nav>
-      <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-10 px-4 pt-6 sm:px-8 lg:grid-cols-12 lg:gap-16">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-6 px-4 pt-4 sm:gap-10 sm:px-8 sm:pt-6 lg:grid-cols-12 lg:gap-16">
         <div className="min-w-0 lg:col-span-7">
           <ProductGallery images={images} soldOut={soldOut} />
         </div>
         <div className="min-w-0 lg:col-span-5">
           <div className="lg:sticky lg:top-24">
-            {collection && (
-              <p className="label" style={{ color: collection.accent === "#C9CBD1" ? undefined : accentText(collection.accent) }}>
-                {tr(collection.name, locale)}
-              </p>
-            )}
-            <h1 className="display mt-3 text-2xl sm:text-3xl">{name}</h1>
-            <div className="mt-6">
-              <p className="label mb-3">
+            <div className="flex items-start justify-between gap-4">
+              {collection ? (
+                <p className="label" style={{ color: collection.accent === "#C9CBD1" ? undefined : accentText(collection.accent) }}>
+                  {tr(collection.name, locale)}
+                </p>
+              ) : <span />}
+              <div className="-mt-2 -me-2">
+                <ShareButton title={name} url={url} />
+              </div>
+            </div>
+            <h1 className="display mt-2 text-2xl sm:mt-3 sm:text-3xl">{name}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Price prices={p.prices} className={`text-xl tabular-nums ${soldOut ? "text-mute line-through" : ""}`} />
+              {p.rating && p.rating.count > 0 && (
+                <a href="#reviews" className="hover:text-bone" aria-label={t("seeReviews")}>
+                  <RatingBadge product={p} size="md" />
+                </a>
+              )}
+            </div>
+            <div className="mt-6 flex items-center gap-4">
+              <p className="label shrink-0">
                 {t("colour")}: <span className="text-bone normal-case tracking-normal">{tr(p.colour.name, locale)}</span>
               </p>
               <ul className="flex gap-2">
@@ -142,7 +171,7 @@ export default function ProductPage() {
                 ))}
               </ul>
             </div>
-            <div className="mt-8">
+            <div className="mt-6 sm:mt-8">
               <PurchasePanel product={p} sizes={sizesOf(p)} state={state} />
             </div>
             {state.canBuy && !soldOut && (
@@ -177,6 +206,8 @@ export default function ProductPage() {
           </div>
         </section>
       )}
+
+      <RecentlyViewed exclude={p.slug} />
     </div>
   );
 }
